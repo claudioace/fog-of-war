@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { usePingStore } from '../../store/usePingStore';
 import './PingOverlay.css';
 
-export default function PingOverlay() {
+export default function PingOverlay({ isPlayerView = false }) {
   const canvasRef = useRef(null);
   const cursorRef = useRef({
     x: window.innerWidth / 2,
@@ -13,13 +13,15 @@ export default function PingOverlay() {
   const pingConfig = usePingStore((state) => state.pingConfig);
 
   useEffect(() => {
+    if (isPlayerView) return;
+
     const handlePointerMove = (event) => {
       cursorRef.current = { x: event.clientX, y: event.clientY };
     };
 
     window.addEventListener('pointermove', handlePointerMove);
     return () => window.removeEventListener('pointermove', handlePointerMove);
-  }, []);
+  }, [isPlayerView]);
 
   useEffect(() => {
     if (pingTriggerId === 0) return;
@@ -42,7 +44,12 @@ export default function PingOverlay() {
 
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-      const { x, y } = cursorRef.current;
+      const { x, y } = isPlayerView
+        ? usePingStore.getState().remoteCursor || {
+            x: window.innerWidth / 2,
+            y: window.innerHeight / 2,
+          }
+        : cursorRef.current;
       const stagger = 0.25;
       const ringDuration = 1 / (1 + (ringCount - 1) * stagger);
 
