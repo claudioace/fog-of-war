@@ -1,0 +1,68 @@
+.zoom-slider {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background-color: rgba(30, 32, 40, 0.92);
+  border: 1px solid #3f4454;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  transition: top 0.25s ease-in-out;
+}
+
+.zoom-slider--below-toolbar {
+  top: 212px;
+}
+
+.zoom-slider__range {
+  width: 160px;
+  cursor: pointer;
+}
+
+.zoom-slider__btn {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #4a5064;
+  border-radius: 6px;
+  background-color: #24262e;
+  color: #e6e8ef;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.zoom-slider__btn:hover {
+  background-color: #364fc7;
+  border-color: #5c7cfa;
+}
+
+.zoom-slider__number-wrap {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background-color: #1c1e24;
+  border: 1px solid #3f4454;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.zoom-slider__number {
+  width: 56px;
+  border: none;
+  background: transparent;
+  color: #e6e8ef;
+  font-size: 13px;
+  text-align: right;
+  outline: none;
+}
+
+.zoom-slider__unit {
+  font-size: 12px;
+  color: #9aa3b8;
+}

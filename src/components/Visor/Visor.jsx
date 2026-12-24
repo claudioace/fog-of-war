@@ -13,12 +13,17 @@ export default function Visor({ isPlayerView = false }) {
   const dimensions = useVisorStore((state) => state.dimensions);
   const activeTool = useVisorStore((state) => state.activeTool);
   const pan = useVisorStore((state) => state.pan);
+  const zoomPercent = useVisorStore((state) => state.zoomPercent);
   const eraserSizePercent = useVisorStore((state) => state.eraserSizePercent);
   const brushSizePercent = useVisorStore((state) => state.brushSizePercent);
   const playerViewport = useVisorStore((state) => state.playerViewport);
+  const playerCamera = useVisorStore((state) => state.playerCamera);
+  const playerScale = useVisorStore((state) => state.playerScale);
   const isPlayerWindowOpen = useVisorStore((state) => state.isPlayerWindowOpen);
+  const isPlayerFlipped = useVisorStore((state) => state.isPlayerFlipped);
   const setPan = useVisorStore((state) => state.setPan);
   const setPlayerViewport = useVisorStore((state) => state.setPlayerViewport);
+  const setPlayerCamera = useVisorStore((state) => state.setPlayerCamera);
   const setPlayerWindowOpen = useVisorStore((state) => state.setPlayerWindowOpen);
 
   const isOpen = useToolbarStore((state) => state.isOpen);
@@ -36,7 +41,10 @@ export default function Visor({ isPlayerView = false }) {
   const setPendingFogDataUrl = useFogStore((state) => state.setPendingFogDataUrl);
 
   const [isDragging, setIsDragging] = useState(false);
+  const [isHoveringFrame, setIsHoveringFrame] = useState(false);
+  const [isDraggingFrame, setIsDraggingFrame] = useState(false);
   const dragStartRef = useRef({ x: 0, y: 0 });
+  const frameDragStartRef = useRef({ x: 0, y: 0 });
   const lastErasePosRef = useRef(null);
   const fogCanvasRef = useRef(null);
   const maskCanvasRef = useRef(null);
@@ -56,17 +64,59 @@ export default function Visor({ isPlayerView = false }) {
     Math.min(dimensions.width, dimensions.height) * (activeSizePercent / 100);
   const activeRadius = activeDiameter / 2;
 
+  const dmZoom = isPlayerView ? 1 : zoomPercent / 100;
+  const scaledDimensions = {
+    width: dimensions.width * dmZoom,
+    height: dimensions.height * dmZoom,
+  };
+  const computedScale =
+    !isPlayerView &&
+    playerViewport &&
+    dimensions.width > 0 &&
+    dimensions.height > 0
+      ? Math.max(
+          playerViewport.width / dimensions.width,
+          playerViewport.height / dimensions.height,
+          1
+        )
+      : 1;
+  const frameWidth = playerViewport ? playerViewport.width / computedScale : 0;
+  const frameHeight = playerViewport ? playerViewport.height / computedScale : 0;
+
+  const clampCamera = (cam) => {
+    const maxX = Math.max(0, dimensions.width - frameWidth);
+    const maxY = Math.max(0, dimensions.height - frameHeight);
+    return {
+      x: Math.min(Math.max(0, cam.x), maxX),
+      y: Math.min(Math.max(0, cam.y), maxY),
+    };
+  };
+
+  useEffect(() => {
+    if (isPlayerView || !playerViewport || dimensions.width === 0) return;
+    const clamped = clampCamera(playerCamera);
+    if (clamped.x !== playerCamera.x || clamped.y !== playerCamera.y) {
+      setPlayerCamera(clamped);
+    }
+  }, [isPlayerView, playerViewport, dimensions.width, dimensions.height, frameWidth, frameHeight]);
+
   const sendStateToPlayer = () => {
     const channel = syncChannelRef.current;
     if (!channel || isPlayerView) return;
     const visorState = useVisorStore.getState();
     const fogState = useFogStore.getState();
+    const cam = visorState.playerCamera;
     channel.postMessage({
       type: 'SYNC_STATE',
       payload: {
         imageUrl: visorState.imageUrl,
         dimensions: visorState.dimensions,
-        pan: visorState.pan,
+        pan: {
+          x: -cam.x * computedScale,
+          y: -cam.y * computedScale,
+        },
+        playerScale: computedScale,
+        isPlayerFlipped: visorState.isPlayerFlipped,
         fogConfig: {
           type: fogState.type,
           color: fogState.color,
@@ -99,12 +149,20 @@ export default function Visor({ isPlayerView = false }) {
 
       if (isPlayerView) {
         if (message.type === 'SYNC_STATE') {
-          const { imageUrl: nextUrl, dimensions: nextDims, pan: nextPan, fogConfig } =
-            message.payload;
+          const {
+            imageUrl: nextUrl,
+            dimensions: nextDims,
+            pan: nextPan,
+            playerScale: nextScale,
+            isPlayerFlipped: nextFlipped,
+            fogConfig,
+          } = message.payload;
           useVisorStore.setState({
             imageUrl: nextUrl,
             dimensions: nextDims,
             pan: nextPan,
+            playerScale: nextScale ?? 1,
+            isPlayerFlipped: nextFlipped ?? false,
           });
           if (fogConfig) {
             useFogStore.getState().setFogConfig({ ...fogConfig, opacity: 1 });
@@ -174,7 +232,17 @@ export default function Visor({ isPlayerView = false }) {
   useEffect(() => {
     if (isPlayerView) return;
     sendStateToPlayer();
-  }, [isPlayerView, imageUrl, dimensions, pan, fogType, fogColor, fogPatternScale]);
+  }, [
+    isPlayerView,
+    imageUrl,
+    dimensions,
+    playerCamera,
+    computedScale,
+    isPlayerFlipped,
+    fogType,
+    fogColor,
+    fogPatternScale,
+  ]);
 
   useEffect(() => {
     if (isPlayerView || pingTriggerId === 0) return;
@@ -189,7 +257,7 @@ export default function Visor({ isPlayerView = false }) {
 
     const syncPan = () => {
       const currentPan = useVisorStore.getState().pan;
-      const clamped = clampPan(currentPan, dimensions, {
+      const clamped = clampPan(currentPan, scaledDimensions, {
         isOpen,
         orientation,
         horizontalSide,
@@ -203,7 +271,7 @@ export default function Visor({ isPlayerView = false }) {
     syncPan();
     window.addEventListener('resize', syncPan);
     return () => window.removeEventListener('resize', syncPan);
-  }, [imageUrl, dimensions, isOpen, orientation, horizontalSide, verticalSide, setPan]);
+  }, [imageUrl, scaledDimensions.width, scaledDimensions.height, isOpen, orientation, horizontalSide, verticalSide, setPan]);
 
   useEffect(() => {
     setFogCanvas(fogCanvasRef.current);
@@ -324,17 +392,32 @@ export default function Visor({ isPlayerView = false }) {
 
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    if (playerViewport && playerViewport.width > 0 && playerViewport.height > 0) {
+    if (playerViewport && frameWidth > 0 && frameHeight > 0) {
+      const fx = playerCamera.x;
+      const fy = playerCamera.y;
+      const corner = Math.min(24, frameWidth / 4, frameHeight / 4);
+
       ctx.save();
       ctx.strokeStyle = 'rgba(100, 180, 255, 0.85)';
-      ctx.lineWidth = 2;
-      ctx.setLineDash([8, 6]);
-      ctx.strokeRect(
-        -pan.x,
-        -pan.y,
-        playerViewport.width,
-        playerViewport.height
-      );
+      ctx.lineWidth = 5;
+      ctx.strokeRect(fx, fy, frameWidth, frameHeight);
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(fx, fy + corner);
+      ctx.lineTo(fx, fy);
+      ctx.lineTo(fx + corner, fy);
+      ctx.moveTo(fx + frameWidth - corner, fy);
+      ctx.lineTo(fx + frameWidth, fy);
+      ctx.lineTo(fx + frameWidth, fy + corner);
+      ctx.moveTo(fx + frameWidth, fy + frameHeight - corner);
+      ctx.lineTo(fx + frameWidth, fy + frameHeight);
+      ctx.lineTo(fx + frameWidth - corner, fy + frameHeight);
+      ctx.moveTo(fx + corner, fy + frameHeight);
+      ctx.lineTo(fx, fy + frameHeight);
+      ctx.lineTo(fx, fy + frameHeight - corner);
+      ctx.stroke();
       ctx.restore();
     }
 
@@ -351,11 +434,45 @@ export default function Visor({ isPlayerView = false }) {
 
   useEffect(() => {
     drawUiOverlay(cursorPosRef.current);
-  }, [isPaintTool, playerViewport, pan.x, pan.y, dimensions.width, dimensions.height, activeRadius]);
+  }, [
+    isPaintTool,
+    playerViewport,
+    playerCamera.x,
+    playerCamera.y,
+    frameWidth,
+    frameHeight,
+    dimensions.width,
+    dimensions.height,
+    activeRadius,
+  ]);
+
+  const isNearFrameBorder = (pos) => {
+    if (
+      activeTool !== 'none' ||
+      !isPlayerWindowOpen ||
+      !playerViewport ||
+      frameWidth <= 0 ||
+      frameHeight <= 0
+    ) {
+      return false;
+    }
+    const margin = 12;
+    const fx = playerCamera.x;
+    const fy = playerCamera.y;
+    const inOuterX = pos.x >= fx - margin && pos.x <= fx + frameWidth + margin;
+    const inOuterY = pos.y >= fy - margin && pos.y <= fy + frameHeight + margin;
+    if (!inOuterX || !inOuterY) return false;
+
+    const nearLeft = Math.abs(pos.x - fx) <= margin;
+    const nearRight = Math.abs(pos.x - (fx + frameWidth)) <= margin;
+    const nearTop = Math.abs(pos.y - fy) <= margin;
+    const nearBottom = Math.abs(pos.y - (fy + frameHeight)) <= margin;
+    return nearLeft || nearRight || nearTop || nearBottom;
+  };
 
   const getStageCoords = (event) => ({
-    x: event.clientX - pan.x,
-    y: event.clientY - pan.y,
+    x: (event.clientX - pan.x) / dmZoom,
+    y: (event.clientY - pan.y) / dmZoom,
   });
 
   const eraseOnCanvas = (canvas, x, y, prevPos) => {
@@ -445,6 +562,17 @@ export default function Visor({ isPlayerView = false }) {
       return;
     }
 
+    if (activeTool === 'none' && isNearFrameBorder(getStageCoords(event))) {
+      event.currentTarget.setPointerCapture(event.pointerId);
+      setIsDraggingFrame(true);
+      const pos = getStageCoords(event);
+      frameDragStartRef.current = {
+        x: pos.x - playerCamera.x,
+        y: pos.y - playerCamera.y,
+      };
+      return;
+    }
+
     if (!isPanMode) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     setIsDragging(true);
@@ -479,15 +607,37 @@ export default function Visor({ isPlayerView = false }) {
       return;
     }
 
+    if (isDraggingFrame) {
+      const pos = getStageCoords(event);
+      setPlayerCamera(
+        clampCamera({
+          x: pos.x - frameDragStartRef.current.x,
+          y: pos.y - frameDragStartRef.current.y,
+        })
+      );
+      return;
+    }
+
+    if (activeTool === 'none' && imageUrl) {
+      setIsHoveringFrame(isNearFrameBorder(getStageCoords(event)));
+    } else if (isHoveringFrame) {
+      setIsHoveringFrame(false);
+    }
+
     if (!isDragging || !isPanMode) return;
     const nextPan = {
       x: event.clientX - dragStartRef.current.x,
       y: event.clientY - dragStartRef.current.y,
     };
-    setPan(clampPan(nextPan, dimensions, toolbarState));
+    setPan(clampPan(nextPan, scaledDimensions, toolbarState));
   };
 
   const handlePointerUp = (event) => {
+    if (isDraggingFrame) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+      setIsDraggingFrame(false);
+      return;
+    }
     if (!isDragging) return;
     event.currentTarget.releasePointerCapture(event.pointerId);
     setIsDragging(false);
@@ -511,15 +661,15 @@ export default function Visor({ isPlayerView = false }) {
   if (!imageUrl) {
     return (
       <section className="visor visor--empty" aria-label="Map Visor">
-        <p className="visor__placeholder">No map loaded</p>
+        <p className="visor__placeholder">Sin imagen cargada</p>
       </section>
     );
   }
 
   return (
     <section
-      className={`visor ${isPanMode ? 'visor--pan' : ''} ${
-        isDragging ? 'visor--dragging' : ''
+      className={`visor ${isPanMode || isHoveringFrame ? 'visor--pan' : ''} ${
+        isDragging || isDraggingFrame ? 'visor--dragging' : ''
       }`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
@@ -529,11 +679,16 @@ export default function Visor({ isPlayerView = false }) {
       aria-label="Map Visor"
     >
       <div
-        className={`visor__stage ${!isDragging ? 'visor__stage--animated' : ''}`}
+        className={`visor__stage ${
+          !isDragging && !isDraggingFrame ? 'visor__stage--animated' : ''
+        }`}
         style={{
           width: `${dimensions.width}px`,
           height: `${dimensions.height}px`,
-          transform: `translate(${pan.x}px, ${pan.y}px)`,
+          transformOrigin: '0 0',
+          transform: isPlayerView
+            ? `translate(${pan.x}px, ${pan.y}px) scale(${playerScale})`
+            : `translate(${pan.x}px, ${pan.y}px) scale(${dmZoom})`,
         }}
       >
         <img

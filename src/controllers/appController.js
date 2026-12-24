@@ -26,15 +26,19 @@ export const appController = {
   togglePanTool: () => useVisorStore.getState().toggleTool('pan'),
   toggleEraserTool: () => useVisorStore.getState().toggleTool('eraser'),
   toggleBrushTool: () => useVisorStore.getState().toggleTool('brush'),
+  toggleZoomTool: () => useVisorStore.getState().toggleTool('zoom'),
   setEraserSizePercent: (percent) =>
     useVisorStore.getState().setEraserSizePercent(percent),
   setBrushSizePercent: (percent) =>
     useVisorStore.getState().setBrushSizePercent(percent),
+  setZoomPercent: (percent) =>
+    useVisorStore.getState().setZoomPercent(percent),
   triggerPing: () => usePingStore.getState().triggerPing(),
   updatePingConfig: (partial) => usePingStore.getState().updatePingConfig(partial),
   setFogConfig: (partial) => useFogStore.getState().setFogConfig(partial),
   toggleSettingsModal: () => useFogStore.getState().toggleSettingsOpen(),
   closeSettingsModal: () => useFogStore.getState().setSettingsOpen(false),
+  togglePlayerFlipped: () => useVisorStore.getState().togglePlayerFlipped(),
   togglePlayerWindow: () => {
     if (playerWindowRef && !playerWindowRef.closed) {
       playerWindowRef.close();

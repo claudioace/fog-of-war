@@ -4,7 +4,7 @@ import { useToolbarStore } from '../../store/useToolbarStore';
 import './Toolbar.css';
 
 const GRID_ROWS = 2;
-const GRID_COLUMNS = 6;
+const GRID_COLUMNS = 7;
 
 const TOGGLE_ARROWS = {
   top: { open: '▲', closed: '▼' },
