@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 
 // https://vite.dev/config/
 export default defineConfig({
-  base: '/fog-of-war/',
+  base: './',
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] })
