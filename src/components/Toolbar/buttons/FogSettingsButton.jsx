@@ -1,22 +1,20 @@
 import { appController } from '../../../controllers/appController';
 import { useFogStore } from '../../../store/useFogStore';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function FogSettingsButton() {
   const isSettingsOpen = useFogStore((state) => state.isSettingsOpen);
 
   return (
-    <button
-      type="button"
-      className={`toolbar-button ${isSettingsOpen ? 'toolbar-button--active' : ''}`}
+    <ToolbarButton
+      toolId="settings"
+      label="Ajustes"
+      isActive={isSettingsOpen}
       onClick={appController.toggleSettingsModal}
-      aria-pressed={isSettingsOpen}
-      title="Fog & Ping settings"
-      aria-label="Fog & Ping settings"
     >
       <span className="material-symbols-outlined toolbar-button__icon">
         tune
       </span>
-    </button>
+    </ToolbarButton>
   );
 }

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { appController } from '../../controllers/appController';
 import { useToolbarStore } from '../../store/useToolbarStore';
 import { useVisorStore } from '../../store/useVisorStore';
@@ -6,6 +7,11 @@ import './ZoomSlider.css';
 export default function ZoomSlider() {
   const isZoomActive = useVisorStore((state) => state.activeTool === 'zoom');
   const zoomPercent = useVisorStore((state) => state.zoomPercent);
+  const [inputValue, setInputValue] = useState(String(zoomPercent));
+
+  useEffect(() => {
+    setInputValue(String(zoomPercent));
+  }, [zoomPercent]);
 
   const isOpen = useToolbarStore((state) => state.isOpen);
   const orientation = useToolbarStore((state) => state.orientation);
@@ -21,10 +27,23 @@ export default function ZoomSlider() {
   };
 
   const handleNumberChange = (event) => {
-    const val = parseFloat(event.target.value);
-    if (!Number.isNaN(val)) {
+    const raw = event.target.value;
+    setInputValue(raw);
+    const val = parseFloat(raw);
+    if (!Number.isNaN(val) && val >= 10 && val <= 300) {
       appController.setZoomPercent(val);
     }
+  };
+
+  const commitNumber = () => {
+    const val = parseFloat(inputValue);
+    if (Number.isNaN(val)) {
+      setInputValue(String(zoomPercent));
+      return;
+    }
+    appController.setZoomPercent(val);
+    const clamped = Math.min(300, Math.max(10, Math.round(val * 10) / 10));
+    setInputValue(String(clamped));
   };
 
   return (
@@ -61,8 +80,14 @@ export default function ZoomSlider() {
           min="10"
           max="300"
           step="0.1"
-          value={zoomPercent}
+          value={inputValue}
           onChange={handleNumberChange}
+          onBlur={commitNumber}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') {
+              commitNumber();
+            }
+          }}
           className="zoom-slider__number"
           aria-label="Zoom percentage"
         />

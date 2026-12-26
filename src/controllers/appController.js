@@ -1,5 +1,6 @@
 import { useFogStore } from '../store/useFogStore';
 import { DEFAULT_PING_CONFIG, usePingStore } from '../store/usePingStore';
+import { useToolGroupsStore } from '../store/useToolGroupsStore';
 import { useToolbarStore } from '../store/useToolbarStore';
 import { MAX_VISOR_SIZE, useVisorStore } from '../store/useVisorStore';
 import { exportSessionFile, parseSessionFile } from '../utils/sessionStorage';
@@ -39,6 +40,13 @@ export const appController = {
   toggleSettingsModal: () => useFogStore.getState().toggleSettingsOpen(),
   closeSettingsModal: () => useFogStore.getState().setSettingsOpen(false),
   togglePlayerFlipped: () => useVisorStore.getState().togglePlayerFlipped(),
+  toggleToolGroupsModal: () => useToolGroupsStore.getState().toggleModal(),
+  closeToolGroupsModal: () => useToolGroupsStore.getState().setModalOpen(false),
+  createToolGroup: (data) => useToolGroupsStore.getState().createGroup(data),
+  deleteToolGroup: (id) => useToolGroupsStore.getState().deleteGroup(id),
+  toggleToolGroupActive: (id) =>
+    useToolGroupsStore.getState().toggleGroupActive(id),
+  closeToolbox: () => useToolGroupsStore.getState().setToolboxOpen(false),
   togglePlayerWindow: () => {
     if (playerWindowRef && !playerWindowRef.closed) {
       playerWindowRef.close();
@@ -71,6 +79,7 @@ export const appController = {
     const { imageUrl, imageName, dimensions } = useVisorStore.getState();
     const { fogCanvas, type, color, opacity, patternScale } = useFogStore.getState();
     const { pingConfig } = usePingStore.getState();
+    const { groups } = useToolGroupsStore.getState();
     const { isOpen, orientation, horizontalSide, verticalSide } =
       useToolbarStore.getState();
 
@@ -87,6 +96,10 @@ export const appController = {
       fogConfig: { type, color, opacity, patternScale },
       pingConfig,
       toolbarState: { isOpen, orientation, horizontalSide, verticalSide },
+      toolGroups: groups.map(({ isActive, ...rest }) => ({
+        ...rest,
+        isActive: false,
+      })),
     });
   },
 
@@ -113,6 +126,10 @@ export const appController = {
           ...DEFAULT_PING_CONFIG,
           ...data.ping,
         });
+      }
+
+      if (Array.isArray(data.toolGroups)) {
+        useToolGroupsStore.getState().setGroups(data.toolGroups);
       }
 
       if (data.fog?.dataUrl) {

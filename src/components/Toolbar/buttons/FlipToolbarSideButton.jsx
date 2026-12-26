@@ -1,18 +1,16 @@
 import { appController } from '../../../controllers/appController';
 import { useToolbarStore } from '../../../store/useToolbarStore';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function FlipToolbarSideButton() {
   const orientation = useToolbarStore((state) => state.orientation);
   const isHorizontal = orientation === 'horizontal';
 
   return (
-    <button
-      type="button"
-      className="toolbar-button"
+    <ToolbarButton
+      toolId="flipToolbarSide"
+      label="Cambiar lado"
       onClick={appController.flipToolbarSide}
-      title={isHorizontal ? 'Move toolbar top/bottom' : 'Move toolbar left/right'}
-      aria-label={isHorizontal ? 'Move toolbar top/bottom' : 'Move toolbar left/right'}
     >
       <svg
         className={`toolbar-button__icon ${
@@ -34,6 +32,6 @@ export default function FlipToolbarSideButton() {
         <polyline points="9 9 6 12 9 15" />
         <polyline points="15 9 18 12 15 15" />
       </svg>
-    </button>
+    </ToolbarButton>
   );
 }

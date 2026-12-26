@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { appController } from '../../../controllers/appController';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function LoadSessionButton() {
   const fileInputRef = useRef(null);
@@ -26,17 +26,15 @@ export default function LoadSessionButton() {
         onChange={handleFileChange}
         style={{ display: 'none' }}
       />
-      <button
-        type="button"
-        className="toolbar-button"
+      <ToolbarButton
+        toolId="loadSession"
+        label="Cargar"
         onClick={handleClick}
-        title="Load session (.fow)"
-        aria-label="Load session"
       >
         <span className="material-symbols-outlined toolbar-button__icon">
           folder_open
         </span>
-      </button>
+      </ToolbarButton>
     </>
   );
 }

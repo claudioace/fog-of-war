@@ -1,18 +1,16 @@
 import { appController } from '../../../controllers/appController';
 import { useToolbarStore } from '../../../store/useToolbarStore';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function RotateToolbarButton() {
   const orientation = useToolbarStore((state) => state.orientation);
   const isVertical = orientation === 'vertical';
 
   return (
-    <button
-      type="button"
-      className="toolbar-button"
+    <ToolbarButton
+      toolId="rotateToolbar"
+      label="Rotar barra"
       onClick={appController.rotateToolbar}
-      title={isVertical ? 'Switch to horizontal toolbar' : 'Switch to vertical toolbar'}
-      aria-label={isVertical ? 'Switch to horizontal toolbar' : 'Switch to vertical toolbar'}
     >
       <span
         className={`material-symbols-outlined toolbar-button__icon ${
@@ -21,6 +19,6 @@ export default function RotateToolbarButton() {
       >
         screen_rotation_up
       </span>
-    </button>
+    </ToolbarButton>
   );
 }

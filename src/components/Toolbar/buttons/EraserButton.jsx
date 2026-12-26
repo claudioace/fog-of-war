@@ -1,22 +1,20 @@
 import { appController } from '../../../controllers/appController';
 import { useVisorStore } from '../../../store/useVisorStore';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function EraserButton() {
   const isActive = useVisorStore((state) => state.activeTool === 'eraser');
 
   return (
-    <button
-      type="button"
-      className={`toolbar-button ${isActive ? 'toolbar-button--active' : ''}`}
+    <ToolbarButton
+      toolId="eraser"
+      label="Borrador"
+      isActive={isActive}
       onClick={appController.toggleEraserTool}
-      aria-pressed={isActive}
-      title="Eraser tool"
-      aria-label="Eraser tool"
     >
       <span className="material-symbols-outlined toolbar-button__icon">
         ink_eraser
       </span>
-    </button>
+    </ToolbarButton>
   );
 }

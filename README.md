@@ -6,18 +6,18 @@ Aplicación web ligera para gestionar **Fog of War** (niebla de guerra) sobre ma
 
 ## 1. Objetivo del proyecto
 
-Permitir al Director de Juego (DM) cargar un mapa local, navegar por él sin exponer espacio vacío fuera de la imagen, revelar/ocultar zonas progresivamente mediante capas `<canvas>` superpuestas, guardar/cargar sesiones localmente y proyectar una **pantalla de jugadores** sincronizada en tiempo real desde una barra de herramientas (*Toolbar*) configurable.
+Permitir al Director de Juego (DM) cargar un mapa local, navegar por él sin exponer espacio vacío fuera de la imagen, revelar/ocultar zonas progresivamente mediante capas `<canvas>` superpuestas, organizar herramientas en grupos flotantes, guardar/cargar sesiones localmente y proyectar una **pantalla de jugadores** sincronizada en tiempo real desde una barra de herramientas (*Toolbar*) configurable.
 
 ---
 
 ## 2. Stack tecnológico y convenciones
 
-- **React 19 + Vite**: Entorno de desarrollo y empaquetado.
+- **React 19 + Vite**: Entorno de desarrollo y empaquetado (`base: './'` en `vite.config.js` para GitHub Pages).
 - **Zustand**: Gestión de estado global ligero sin boilerplate.
 - **HTML5 Canvas 2D**: Renderizado de la capa de niebla, máscara de revelado, capa de UI y animación de *Ping*.
 - **BroadcastChannel API**: Sincronización en tiempo real entre la ventana del DM y la ventana de los jugadores (`?view=player`) sin servidor.
-- **CSS puro con metodología BEM** (`bloque__elemento--modificador`): Estilos modulares por componente.
-- **Nomenclatura**: Todo el código, identificadores y clases CSS están en inglés (`camelCase` en JS, `PascalCase` en componentes React, `kebab-case` BEM en CSS).
+- **CSS puro con metodología BEM** (`bloque__elemento--modificador`) + variables globales en `src/styles/variables.css` y `src/styles/global.css`.
+- **Nomenclatura**: Todo el código, identificadores y clases CSS están en inglés (`camelCase` en JS, `PascalCase` en componentes React, `kebab-case` BEM en CSS). Etiquetas visibles de UI en español.
 - **Iconografía**: Google Fonts *Material Symbols Outlined* (en `index.html`) y SVG inline cuando se requiere un icono específico (`FlipToolbarSideButton`).
 
 ---
@@ -25,17 +25,24 @@ Permitir al Director de Juego (DM) cargar un mapa local, navegar por él sin exp
 ## 3. Estructura del proyecto
 
 ```text
+.github/workflows/
+└── deploy.yml                       # Despliegue automático a GitHub Pages
 src/
 ├── App.jsx                          # Punto de entrada (DM Workspace o Player View según ?view=player)
-├── main.jsx                         # Montaje de React
+├── main.jsx                         # Montaje de React + importación de global.css
 ├── index.css                        # Reset CSS global
+├── styles/
+│   ├── variables.css                # Paleta de colores, radios y tipografías
+│   └── global.css                   # Estilos base y fuente unificada
 ├── controllers/
 │   └── appController.js             # Controlador centralizado de acciones y ventana de jugadores
 ├── store/
 │   ├── useToolbarStore.js           # Estado del Toolbar (abierto, orientación, lado)
-│   ├── useVisorStore.js             # Estado del Visor (imagen, dimensiones, herramienta activa, pan, tamaños, viewport jugador)
-│   ├── useFogStore.js               # Configuración del Fog (tipo, color, opacidad, escala) y estado del modal
-│   └── usePingStore.js              # Estado, configuración y cursor remoto de la animación Ping
+│   ├── useVisorStore.js             # Estado del Visor (imagen, zoom, herramienta activa, pan, cámara jugador)
+│   ├── useFogStore.js               # Configuración del Fog (tipo, color, opacidad, escala) y modal de ajustes
+│   ├── usePingStore.js              # Estado, configuración y cursor remoto de la animación Ping
+│   ├── useHotkeysStore.js           # Mapa de hotkeys por toolId (preparado para futura configuración)
+│   └── useToolGroupsStore.js        # Grupos de herramientas (máx. 10), zIndex incremental y modo configuración
 ├── utils/
 │   ├── clampPan.js                  # Cálculo de límites de panning y área visible
 │   ├── fogPattern.js                # Generación de niebla (sólido, nubes, trama) y helpers de patrón
@@ -46,6 +53,7 @@ src/
     │   ├── Toolbar.jsx              # Barra fija tipo drawer con grilla CSS Grid
     │   ├── Toolbar.css
     │   └── buttons/
+    │       ├── ToolbarButton.jsx    # Wrapper común (etiqueta en español, @container, badge de hotkey)
     │       ├── ToolbarButton.css    # Estilo base biselado y estado activo
     │       ├── RotateToolbarButton.jsx
     │       ├── FlipToolbarSideButton.jsx
@@ -53,20 +61,35 @@ src/
     │       ├── PanButton.jsx
     │       ├── EraserButton.jsx
     │       ├── BrushButton.jsx
+    │       ├── ZoomButton.jsx
     │       ├── PingButton.jsx
     │       ├── SaveSessionButton.jsx
     │       ├── LoadSessionButton.jsx
     │       ├── FogSettingsButton.jsx
-    │       └── DuplicateScreenButton.jsx
+    │       ├── DuplicateScreenButton.jsx
+    │       ├── FlipPlayerScreenButton.jsx
+    │       └── ToolGroupsButton.jsx
     ├── EraserSlider/
     │   ├── EraserSlider.jsx         # Slider superior de tamaño (1%–25%) para Borrador y Pincel
     │   └── EraserSlider.css
+    ├── ZoomSlider/
+    │   ├── ZoomSlider.jsx           # Slider, input numérico (10%–300%) y botones -/+ (±10%)
+    │   └── ZoomSlider.css
     ├── SettingsModal/
     │   ├── SettingsModal.jsx        # Modal modular (clic fuera para cerrar, cambios en tiempo real)
     │   ├── SettingsModal.css
     │   └── modules/
     │       ├── FogSettingsModule.jsx
     │       └── PingSettingsModule.jsx
+    ├── ToolGroupsModal/
+    │   ├── ToolGroupsModal.jsx      # Modal arrastrable para crear/eliminar/activar grupos (máx. 10, 6×6)
+    │   └── ToolGroupsModal.css
+    ├── ToolGroupWindow/
+    │   ├── ToolGroupWindow.jsx      # Ventana flotante por grupo activo con botón de configuración
+    │   └── ToolGroupWindow.css
+    ├── ToolboxModal/
+    │   ├── ToolboxModal.jsx         # Caja de herramientas vinculada al grupo en configuración
+    │   └── ToolboxModal.css
     ├── Visor/
     │   ├── Visor.jsx                # Viewport + Stage con 3 capas + sincronización DM/Jugador
     │   └── Visor.css
@@ -82,59 +105,60 @@ src/
 ### Controlador central (`src/controllers/appController.js`)
 Los botones del Toolbar y módulos de configuración **no** modifican los stores directamente; invocan métodos de `appController`. Esto desacopla la UI y facilita conectar atajos de teclado (*hotkeys*) en el futuro.
 
-### Toolbar (`src/components/Toolbar/`)
-- **Comportamiento *drawer*:** Barra fija (`position: fixed`) de `200px` de grosor que se oculta/muestra con transición suave manteniendo visible su botón rectangular de pestaña.
-- **4 posiciones con memoria de sesión:** Horizontal (`top` / `bottom`) o vertical (`left` / `right`), recordando el último lado elegido para cada orientación.
-- **Grilla (`CSS Grid`):** Matriz de `2 × 6` en horizontal que pasa a `6 × 2` en vertical.
+### Toolbar y Botones (`src/components/Toolbar/`)
+- **Comportamiento *drawer*:** Barra fija (`position: fixed`) de `200px` de grosor en 4 posiciones (`top`, `bottom`, `left`, `right`) con memoria de sesión.
+- **Botones unificados (`ToolbarButton.jsx`):** Muestran etiqueta en español sobre el ícono cuando hay espacio (`@container`) y un badge cuadrado con el hotkey asignado debajo del ícono si existe en `useHotkeysStore`.
 
 ### Visor, Fog of War y Máscara (`src/components/Visor/` & `src/utils/fogPattern.js`)
-Separa el **Viewport** (`.visor`, `100vw × 100vh`) del **Stage** (`.visor__stage`):
-1. `visor__layer--background` (`<img>`): Imagen del mapa cargada localmente (escalada proporcionalmente si supera `MAX_VISOR_SIZE = 2500` px).
-2. `visor__layer--fog` (`<canvas>`): Capa de niebla de guerra. Internamente `Visor.jsx` mantiene dos canvas offscreen:
-   - `styledFogCanvasRef`: contiene el estilo actual de la niebla (sólido, nubes o trama, con su color y opacidad).
-   - `maskCanvasRef`: máscara binaria de qué zonas tienen niebla y cuáles fueron borradas.
-   Al cambiar color, opacidad o patrón en tiempo real, se recompone `styledFogCanvasRef` recortado con `maskCanvasRef` (`destination-in`), preservando intactas las zonas ya reveladas.
-3. `visor__layer--ui` (`<canvas>`, `pointer-events: none`): Muestra la circunferencia del borrador/pincel, el rectángulo del viewport del jugador (en DM) o el cursor remoto del DM (en Jugador).
+1. `visor__layer--background` (`<img>`): Mapa local (escalado si supera `MAX_VISOR_SIZE = 2500` px).
+2. `visor__layer--fog` (`<canvas>`): Niebla de guerra con `styledFogCanvasRef` + `maskCanvasRef` offscreen para cambiar color, opacidad o patrón en tiempo real sin perder las zonas ya reveladas.
+3. `visor__layer--ui` (`<canvas>`, `pointer-events: none`): Muestra la circunferencia del borrador/pincel, el marco de cámara del jugador (en DM) o el cursor remoto del DM (en Jugador).
 
-### Herramientas de interacción (`Pan`, `Eraser`, `Brush`)
-- **Exclusión mutua:** Activar `pan`, `eraser` o `brush` desactiva automáticamente cualquier otra herramienta activa.
-- **Borrador (`eraser`) y Pincel (`brush`):**
-  - Comparten `EraserSlider.jsx` en la parte superior (se desplaza debajo del Toolbar si está abierto arriba).
-  - Rango lineal de `1%` a `25%` respecto al lado menor de la imagen.
-  - El borrador remueve píxeles de forma rígida (`destination-out`); el pincel reconstruye el estilo exacto de niebla sobre la máscara.
-
-### Modal de Configuración (`src/components/SettingsModal/`)
-- Arquitectura modular: `SettingsModal` actúa como contenedor y renderiza módulos independientes (`FogSettingsModule`, `PingSettingsModule`).
-- Todos los cambios se aplican en tiempo real y el modal se cierra al hacer clic fuera.
-
-### Persistencia local de sesiones (`.fow` / `src/utils/sessionStorage.js`)
-- **Guardar (`SaveSessionButton`)**: Exporta un archivo `.fow` (JSON) con la máscara PNG de la niebla, configuración de Fog, configuración de Ping, estado del Toolbar y el nombre del archivo de mapa (`imageName`), evitando duplicar la imagen de fondo.
-- **Cargar (`LoadSessionButton`)**: Restaura Toolbar, Fog y Ping, y solicita seleccionar la imagen de mapa si no hay una cargada para aplicar la máscara automáticamente.
+### Herramientas (`Pan`, `Eraser`, `Brush`, `Zoom`)
+- **Exclusión mutua:** Activar `pan`, `eraser`, `brush` o `zoom` desactiva automáticamente cualquier otra herramienta activa.
+- **Borrador y Pincel:** Comparten `EraserSlider.jsx` (`1%`–`25%` respecto al lado menor de la imagen).
+- **Zoom (`ZoomSlider.jsx`):** Escala `.visor__stage` de `10.0%` a `300.0%` (paso `0.1%`, botones `±10%`) y actualiza `clampPan` y coordenadas del puntero.
 
 ### Pantalla Duplicada / Vista del Jugador (`?view=player`)
-- `DuplicateScreenButton` funciona como toggle independiente y recuerda la referencia de la ventana abierta (`playerWindowRef`), desactivándose automáticamente si la ventana se cierra.
-- La vista del jugador oculta Toolbar, sliders y modales, y fuerza la opacidad de la niebla al **100%**.
-- Sincroniza en tiempo real vía `BroadcastChannel`: mapa, `pan`, estilo de niebla, máscara, `Ping` y posición relativa del cursor del DM (solo cuando la pantalla duplicada está abierta).
-- La ventana del jugador reporta su tamaño de viewport (`PLAYER_VIEWPORT`) para dibujar un rectángulo punteado en el visor del DM.
+- `DuplicateScreenButton` funciona como toggle independiente y recuerda la ventana abierta.
+- La vista del jugador oculta UI del DM, fuerza opacidad de niebla al **100%** y puede voltearse **180°** (`FlipPlayerScreenButton`).
+- Sincroniza vía `BroadcastChannel`: mapa, cámara del jugador (`playerCamera` arrastrable desde el borde del marco), auto-escalado si el viewport del jugador supera el mapa, máscara de niebla, cursor remoto y `Ping`.
+
+### Grupos de Herramientas (`ToolGroupsModal`, `ToolGroupWindow`, `ToolboxModal`)
+- Permite crear hasta `10` grupos de hasta `6 × 6` celdas (`60 × 60 px` cada una), con la casilla inferior derecha reservada para el botón toggle **Configuración de grupo**.
+- Las ventanas de grupo solo son visibles mientras `ToolGroupsModal` está abierto (desplegado o contraído) y usan `zIndex` incremental.
+- Al activar **Configuración de grupo**, se muestra un *backdrop* detrás de la ventana en configuración y `ToolboxModal`.
+
+### Persistencia local (`.fow`)
+- Exporta e importa un JSON `.fow` con la máscara PNG de la niebla, configuración de Fog, configuración de Ping, estado del Toolbar, nombre del mapa (`imageName`) y `toolGroups` (siempre restaurados con `isActive: false`).
 
 ---
 
 ## 5. Comandos principales
 
 ```powershell
-# Instalar dependencias
 npm.cmd install
-
-# Servidor de desarrollo
 npm.cmd run dev
-
-# Compilación de producción
 npm.cmd run build
 ```
 
 ---
 
-## 6. Próximos pasos planificados
+## 6. Changelog
 
-- Conectar *hotkeys* globales hacia `appController`.
-- Añadir modo de personalización de la grilla (*drag & drop* y visibilidad de botones en el Toolbar).
+- **2026-12-26**
+  - Botones del `Toolbar` unificados en `ToolbarButton.jsx` con etiquetas en español (`@container`) y soporte visual para badges de hotkeys (`useHotkeysStore.js`).
+  - Corregido input numérico de `ZoomSlider.jsx` para permitir escritura libre antes de validar rango.
+  - Sistema de **Grupos de herramientas** (`ToolGroupsModal` con modo contraído y reset al abrir, `ToolGroupWindow` con `zIndex` incremental y botón de configuración, `ToolboxModal`, *backdrop* dinámico y persistencia en `.fow`).
+  - Estilos globales centralizados en `src/styles/variables.css` y `src/styles/global.css`.
+- **2026-12-25**
+  - Configuración de despliegue automático en GitHub Pages (`.github/workflows/deploy.yml` y `base: './'` en `vite.config.js`).
+- **2026-12-24**
+  - Marco de cámara del jugador arrastrable desde el borde en `visor__layer--ui` con auto-escalado y crecimiento hacia espacio disponible.
+  - Botón **Voltear 180°** (`FlipPlayerScreenButton`) para la pantalla del jugador.
+  - Herramienta **Zoom** (`10.0%`–`300.0%`) con slider, input numérico y botones `±10%`.
+- **2026-12-23**
+  - Capa de Fog of War con máscara offscreen (`maskCanvasRef` + `styledFogCanvasRef`), estilos configurables (`solid`, `clouds`, `pattern`, opacidad) y modal modular (`SettingsModal`).
+  - Persistencia local de sesiones en archivos `.fow` (`SaveSessionButton` / `LoadSessionButton`).
+  - Herramientas **Borrador** y **Pincel** con exclusión mutua y slider lineal `1%–25%`.
+  - **Pantalla Duplicada** (`?view=player`) sincronizada vía `BroadcastChannel` con cursor remoto, Ping y detección de cierre.

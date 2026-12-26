@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { appController } from '../../../controllers/appController';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function LoadImageButton() {
   const fileInputRef = useRef(null);
@@ -24,17 +24,15 @@ export default function LoadImageButton() {
         onChange={handleFileChange}
         style={{ display: 'none' }}
       />
-      <button
-        type="button"
-        className="toolbar-button"
+      <ToolbarButton
+        toolId="loadMap"
+        label="Cargar mapa"
         onClick={handleClick}
-        title="Load map image"
-        aria-label="Load map image"
       >
         <span className="material-symbols-outlined toolbar-button__icon">
           add_photo_alternate
         </span>
-      </button>
+      </ToolbarButton>
     </>
   );
 }

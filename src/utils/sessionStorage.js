@@ -9,6 +9,7 @@ export function exportSessionFile({
   fogConfig,
   pingConfig,
   toolbarState,
+  toolGroups,
 }) {
   const payload = {
     version: 1,
@@ -23,6 +24,7 @@ export function exportSessionFile({
     },
     ping: pingConfig,
     toolbar: toolbarState,
+    toolGroups: toolGroups || [],
   };
 
   const blob = new Blob([JSON.stringify(payload, null, 2)], {

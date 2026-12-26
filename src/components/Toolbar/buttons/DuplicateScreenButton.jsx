@@ -1,6 +1,6 @@
 import { appController } from '../../../controllers/appController';
 import { useVisorStore } from '../../../store/useVisorStore';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function DuplicateScreenButton() {
   const isPlayerWindowOpen = useVisorStore(
@@ -8,19 +8,15 @@ export default function DuplicateScreenButton() {
   );
 
   return (
-    <button
-      type="button"
-      className={`toolbar-button ${
-        isPlayerWindowOpen ? 'toolbar-button--active' : ''
-      }`}
+    <ToolbarButton
+      toolId="playerScreen"
+      label="Jugadores"
+      isActive={isPlayerWindowOpen}
       onClick={appController.togglePlayerWindow}
-      aria-pressed={isPlayerWindowOpen}
-      title="Toggle Player Screen"
-      aria-label="Toggle Player Screen"
     >
       <span className="material-symbols-outlined toolbar-button__icon">
         open_in_new
       </span>
-    </button>
+    </ToolbarButton>
   );
 }

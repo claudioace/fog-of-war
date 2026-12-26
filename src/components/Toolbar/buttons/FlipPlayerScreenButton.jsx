@@ -1,6 +1,6 @@
 import { appController } from '../../../controllers/appController';
 import { useVisorStore } from '../../../store/useVisorStore';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function FlipPlayerScreenButton() {
   const isPlayerWindowOpen = useVisorStore(
@@ -9,20 +9,16 @@ export default function FlipPlayerScreenButton() {
   const isPlayerFlipped = useVisorStore((state) => state.isPlayerFlipped);
 
   return (
-    <button
-      type="button"
-      className={`toolbar-button ${
-        isPlayerWindowOpen && isPlayerFlipped ? 'toolbar-button--active' : ''
-      }`}
-      onClick={appController.togglePlayerFlipped}
+    <ToolbarButton
+      toolId="flipPlayer"
+      label="Voltear 180°"
+      isActive={isPlayerWindowOpen && isPlayerFlipped}
       disabled={!isPlayerWindowOpen}
-      aria-pressed={isPlayerWindowOpen && isPlayerFlipped}
-      title="Rotate Player Screen 180°"
-      aria-label="Rotate Player Screen 180°"
+      onClick={appController.togglePlayerFlipped}
     >
       <span className="material-symbols-outlined toolbar-button__icon">
         screen_rotation
       </span>
-    </button>
+    </ToolbarButton>
   );
 }

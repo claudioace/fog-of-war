@@ -1,18 +1,16 @@
 import { appController } from '../../../controllers/appController';
-import './ToolbarButton.css';
+import ToolbarButton from './ToolbarButton';
 
 export default function PingButton() {
   return (
-    <button
-      type="button"
-      className="toolbar-button"
+    <ToolbarButton
+      toolId="ping"
+      label="Ping"
       onClick={appController.triggerPing}
-      title="Ping cursor location"
-      aria-label="Ping cursor location"
     >
       <span className="material-symbols-outlined toolbar-button__icon">
         radar
       </span>
-    </button>
+    </ToolbarButton>
   );
 }

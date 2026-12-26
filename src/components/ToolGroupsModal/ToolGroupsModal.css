@@ -1,0 +1,224 @@
+.tool-groups-modal {
+  position: fixed;
+  z-index: 250;
+  width: 520px;
+  max-width: calc(100vw - 16px);
+  background-color: var(--c-bg-panel);
+  color: var(--c-text-main);
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-lg);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  overflow: hidden;
+}
+
+.tool-groups-modal--collapsed {
+  width: 340px;
+}
+
+.tool-groups-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: #1b1d24;
+  border-bottom: 1px solid #343846;
+  cursor: grab;
+  user-select: none;
+}
+
+.tool-groups-modal__header--dragging {
+  cursor: grabbing;
+}
+
+.tool-groups-modal__title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.tool-groups-modal__header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tool-groups-modal__icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--c-text-muted);
+  font-size: 14px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.tool-groups-modal__icon-btn:hover {
+  color: #ffffff;
+}
+
+.tool-groups-modal__grip {
+  width: 28px;
+  height: 16px;
+  flex-shrink: 0;
+  background-image: radial-gradient(circle, #6c7388 1.5px, transparent 1.5px);
+  background-size: 6px 6px;
+  opacity: 0.75;
+}
+
+.tool-groups-modal__select {
+  flex: 1;
+  min-width: 0;
+  margin: 0 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-md);
+  background-color: var(--c-bg-input);
+  color: var(--c-text-main);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.tool-groups-modal__content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding: 16px;
+}
+
+.tool-groups-modal__subtitle {
+  margin: 0 0 10px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9aa3b8;
+}
+
+.tool-groups-modal__form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tool-groups-modal__field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #d0d5e2;
+}
+
+.tool-groups-modal__field input {
+  padding: 6px 8px;
+  border: 1px solid #3f4454;
+  border-radius: 6px;
+  background-color: #1c1e24;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.tool-groups-modal__grid-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.tool-groups-modal__warning {
+  margin: 0;
+  padding: 8px;
+  border-radius: 6px;
+  background-color: rgba(250, 176, 5, 0.12);
+  border: 1px solid rgba(250, 176, 5, 0.35);
+  color: #ffd43b;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.tool-groups-modal__btn {
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tool-groups-modal__btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.tool-groups-modal__btn--primary {
+  background-color: #364fc7;
+  border-color: #4c6ef5;
+  color: #ffffff;
+}
+
+.tool-groups-modal__btn--danger {
+  background-color: #862e2e;
+  border-color: #c92a2a;
+  color: #ffffff;
+}
+
+.tool-groups-modal__list-panel {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid #343846;
+  padding-left: 14px;
+}
+
+.tool-groups-modal__empty {
+  margin: 0;
+  font-size: 12px;
+  color: #7c8499;
+}
+
+.tool-groups-modal__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.tool-groups-modal__item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border: 1px solid #343846;
+  border-radius: 6px;
+  background-color: #1c1e24;
+  color: #aeb6c8;
+  font-size: 13px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.tool-groups-modal__item--active {
+  color: #69db7c;
+  border-color: #2f9e44;
+}
+
+.tool-groups-modal__item--selected {
+  box-shadow: inset 0 0 0 1px #5c7cfa;
+}
+
+.tool-groups-modal__check {
+  font-size: 18px;
+}
+
+.tool-groups-modal__item-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tool-groups-modal__item-size {
+  font-size: 11px;
+  color: #7c8499;
+}
