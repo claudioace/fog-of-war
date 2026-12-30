@@ -14,6 +14,7 @@ import DuplicateScreenButton from './components/Toolbar/buttons/DuplicateScreenB
 import FlipPlayerScreenButton from './components/Toolbar/buttons/FlipPlayerScreenButton';
 import ToolGroupsButton from './components/Toolbar/buttons/ToolGroupsButton';
 import ToolGroupsModal from './components/ToolGroupsModal/ToolGroupsModal';
+import RestoreSessionModal from './components/RestoreSessionModal/RestoreSessionModal';
 import ToolGroupWindow from './components/ToolGroupWindow/ToolGroupWindow';
 import ToolboxModal from './components/ToolboxModal/ToolboxModal';
 import SettingsModal from './components/SettingsModal/SettingsModal';
@@ -96,6 +97,7 @@ export default function App() {
         <FogSettingsModule />
         <PingSettingsModule />
       </SettingsModal>
+      <RestoreSessionModal />
     </main>
   );
 }

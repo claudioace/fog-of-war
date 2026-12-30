@@ -4,17 +4,14 @@ import ToolbarButton from './ToolbarButton';
 
 export default function ZoomButton() {
   const isActive = useVisorStore((state) => state.activeTool === 'zoom');
+  const hasMap = useVisorStore((state) => Boolean(state.imageUrl));
 
   return (
     <ToolbarButton
       toolId="zoom"
-      label="Zoom"
       isActive={isActive}
+      disabled={!hasMap}
       onClick={appController.toggleZoomTool}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        zoom_in
-      </span>
-    </ToolbarButton>
+    />
   );
 }

@@ -46,8 +46,21 @@
   cursor: pointer;
 }
 
-.tool-group-window__close:hover {
+.tool-group-window__close:hover:not(:disabled) {
   color: #ffffff;
+}
+
+.tool-group-window__close:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.tool-group-window__tool-btn--draggable {
+  cursor: grab;
+}
+
+.tool-group-window__tool-btn--draggable:active {
+  cursor: grabbing;
 }
 
 .tool-group-window__grid {
@@ -66,6 +79,13 @@
   display: flex;
   align-items: center;
   justify-content: center;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tool-group-window__cell--drop-hover {
+  background-color: rgba(76, 110, 245, 0.25);
+  border: 1px solid var(--c-accent-primary-border);
+  box-shadow: 0 0 8px rgba(76, 110, 245, 0.45);
 }
 
 .tool-group-window__config-btn {

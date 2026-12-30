@@ -11,14 +11,9 @@ export default function FlipPlayerScreenButton() {
   return (
     <ToolbarButton
       toolId="flipPlayer"
-      label="Voltear 180°"
       isActive={isPlayerWindowOpen && isPlayerFlipped}
       disabled={!isPlayerWindowOpen}
       onClick={appController.togglePlayerFlipped}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        screen_rotation
-      </span>
-    </ToolbarButton>
+    />
   );
 }

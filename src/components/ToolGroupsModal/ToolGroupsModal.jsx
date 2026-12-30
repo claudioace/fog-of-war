@@ -82,8 +82,8 @@ export default function ToolGroupsModal() {
       aria-label="Grupo de herramientas"
     >
       <header
-        className={`tool-groups-modal__header ${
-          isDragging ? 'tool-groups-modal__header--dragging' : ''
+        className={`ui-modal-header ${
+          isDragging ? 'ui-modal-header--dragging' : ''
         }`}
         onPointerDown={handleHeaderPointerDown}
         onPointerMove={handleHeaderPointerMove}
@@ -118,13 +118,13 @@ export default function ToolGroupsModal() {
             </select>
           </>
         ) : (
-          <h2 className="tool-groups-modal__title">Grupos de herramientas</h2>
+          <h2 className="ui-modal-title">Grupos de herramientas</h2>
         )}
 
         <div className="tool-groups-modal__header-actions">
           <button
             type="button"
-            className="tool-groups-modal__icon-btn"
+            className="ui-icon-btn"
             onClick={() => setIsCollapsed((prev) => !prev)}
             aria-label={isCollapsed ? 'Expandir' : 'Contraer'}
             title={isCollapsed ? 'Expandir' : 'Contraer'}
@@ -133,7 +133,7 @@ export default function ToolGroupsModal() {
           </button>
           <button
             type="button"
-            className="tool-groups-modal__icon-btn"
+            className="ui-icon-btn"
             onClick={appController.closeToolGroupsModal}
             aria-label="Cerrar"
             title="Cerrar"
@@ -152,6 +152,7 @@ export default function ToolGroupsModal() {
             <span>Nombre del grupo</span>
             <input
               type="text"
+              className="ui-input"
               value={name}
               onChange={(event) => setName(event.target.value)}
               placeholder="Ej. Combate"
@@ -165,6 +166,7 @@ export default function ToolGroupsModal() {
               <span>Filas</span>
               <input
                 type="number"
+                className="ui-input"
                 min="1"
                 max="6"
                 value={rows}
@@ -175,6 +177,7 @@ export default function ToolGroupsModal() {
               <span>Columnas</span>
               <input
                 type="number"
+                className="ui-input"
                 min="1"
                 max="6"
                 value={cols}
@@ -190,7 +193,7 @@ export default function ToolGroupsModal() {
 
           <button
             type="submit"
-            className="tool-groups-modal__btn tool-groups-modal__btn--primary"
+            className="ui-btn ui-btn--primary"
             disabled={isMaxReached || !name.trim()}
           >
             {isMaxReached ? 'Límite de 10 grupos' : 'Crear grupo'}
@@ -198,7 +201,7 @@ export default function ToolGroupsModal() {
 
           <button
             type="button"
-            className="tool-groups-modal__btn tool-groups-modal__btn--danger"
+            className="ui-btn ui-btn--danger"
             disabled={!selectedGroup}
             onClick={() =>
               selectedGroup && appController.deleteToolGroup(selectedGroup.id)

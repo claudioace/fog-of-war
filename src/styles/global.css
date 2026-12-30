@@ -16,3 +16,77 @@ textarea {
 button {
   font-family: var(--font-button);
 }
+
+/* Shared UI Primitives */
+.ui-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background-color: var(--c-bg-panel-header);
+  border-bottom: 1px solid var(--c-border-subtle);
+  cursor: grab;
+  user-select: none;
+}
+
+.ui-modal-header--dragging {
+  cursor: grabbing;
+}
+
+.ui-modal-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.ui-icon-btn {
+  border: none;
+  background: transparent;
+  color: var(--c-text-muted);
+  font-size: 14px;
+  padding: 2px 4px;
+  cursor: pointer;
+}
+
+.ui-icon-btn:hover {
+  color: #ffffff;
+}
+
+.ui-input {
+  padding: 6px 8px;
+  border: 1px solid var(--c-border-strong);
+  border-radius: var(--r-md);
+  background-color: var(--c-bg-input);
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.ui-btn {
+  padding: 8px 10px;
+  border-radius: var(--r-md);
+  border: 1px solid transparent;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.ui-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.ui-btn--primary {
+  background-color: var(--c-accent-primary);
+  border-color: var(--c-accent-primary-border);
+  color: #ffffff;
+}
+
+.ui-btn--primary:hover:not(:disabled) {
+  background-color: var(--c-accent-primary-hover);
+}
+
+.ui-btn--danger {
+  background-color: var(--c-accent-danger);
+  border-color: var(--c-accent-danger-border);
+  color: #ffffff;
+}

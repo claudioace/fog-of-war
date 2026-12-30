@@ -4,17 +4,14 @@ import ToolbarButton from './ToolbarButton';
 
 export default function PanButton() {
   const isActive = useVisorStore((state) => state.activeTool === 'pan');
+  const hasMap = useVisorStore((state) => Boolean(state.imageUrl));
 
   return (
     <ToolbarButton
       toolId="pan"
-      label="Mover"
       isActive={isActive}
+      disabled={!hasMap}
       onClick={appController.togglePanTool}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        pan_tool
-      </span>
-    </ToolbarButton>
+    />
   );
 }

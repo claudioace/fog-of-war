@@ -4,17 +4,14 @@ import ToolbarButton from './ToolbarButton';
 
 export default function BrushButton() {
   const isActive = useVisorStore((state) => state.activeTool === 'brush');
+  const hasMap = useVisorStore((state) => Boolean(state.imageUrl));
 
   return (
     <ToolbarButton
       toolId="brush"
-      label="Pincel"
       isActive={isActive}
+      disabled={!hasMap}
       onClick={appController.toggleBrushTool}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        brush
-      </span>
-    </ToolbarButton>
+    />
   );
 }

@@ -20,8 +20,13 @@
   user-select: none;
 }
 
-.toolbar-button:hover {
+.toolbar-button:hover:not(:disabled) {
   background-color: #a4a4a4;
+}
+
+.toolbar-button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .toolbar-button:active,

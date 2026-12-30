@@ -5,6 +5,7 @@
 export function exportSessionFile({
   imageName,
   dimensions,
+  thumbnailDataUrl,
   fogDataUrl,
   fogConfig,
   pingConfig,
@@ -17,6 +18,7 @@ export function exportSessionFile({
     map: {
       imageName: imageName || null,
       dimensions,
+      thumbnailDataUrl: thumbnailDataUrl || null,
     },
     fog: {
       config: fogConfig,

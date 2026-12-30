@@ -47,6 +47,9 @@ src/
 │   ├── clampPan.js                  # Cálculo de límites de panning y área visible
 │   ├── fogPattern.js                # Generación de niebla (sólido, nubes, trama) y helpers de patrón
 │   ├── sessionStorage.js            # Exportación e importación de sesiones locales (.fow / .json)
+│   ├── fileHandleStore.js           # Persistencia de FileSystemFileHandle en IndexedDB
+│   ├── toolMetadata.js              # Fuente única de nombres (español) e íconos por toolId
+│   ├── toolRegistry.js              # Registro de herramientas, requiresMap y acciones para grupos
 │   └── playerSync.js                # Wrapper de BroadcastChannel ('fog-of-war-sync')
 └── components/
     ├── Toolbar/
@@ -107,7 +110,8 @@ Los botones del Toolbar y módulos de configuración **no** modifican los stores
 
 ### Toolbar y Botones (`src/components/Toolbar/`)
 - **Comportamiento *drawer*:** Barra fija (`position: fixed`) de `200px` de grosor en 4 posiciones (`top`, `bottom`, `left`, `right`) con memoria de sesión.
-- **Botones unificados (`ToolbarButton.jsx`):** Muestran etiqueta en español sobre el ícono cuando hay espacio (`@container`) y un badge cuadrado con el hotkey asignado debajo del ícono si existe en `useHotkeysStore`.
+- **Botones unificados (`ToolbarButton.jsx` + `toolMetadata.js`):** Obtienen automáticamente su etiqueta en español e ícono desde `TOOL_METADATA[toolId]`, muestran la etiqueta sobre el ícono cuando hay espacio (`@container`) y un badge cuadrado con el hotkey asignado debajo si existe en `useHotkeysStore`.
+- **Bloqueo sin mapa:** Las herramientas dependientes del mapa (`Mover`, `Borrador`, `Pincel`, `Zoom`) se deshabilitan globalmente tanto en el `Toolbar` como en `ToolGroupWindow` mientras no haya un mapa cargado.
 
 ### Visor, Fog of War y Máscara (`src/components/Visor/` & `src/utils/fogPattern.js`)
 1. `visor__layer--background` (`<img>`): Mapa local (escalado si supera `MAX_VISOR_SIZE = 2500` px).
@@ -126,8 +130,8 @@ Los botones del Toolbar y módulos de configuración **no** modifican los stores
 
 ### Grupos de Herramientas (`ToolGroupsModal`, `ToolGroupWindow`, `ToolboxModal`)
 - Permite crear hasta `10` grupos de hasta `6 × 6` celdas (`60 × 60 px` cada una), con la casilla inferior derecha reservada para el botón toggle **Configuración de grupo**.
-- Las ventanas de grupo solo son visibles mientras `ToolGroupsModal` está abierto (desplegado o contraído) y usan `zIndex` incremental.
-- Al activar **Configuración de grupo**, se muestra un *backdrop* detrás de la ventana en configuración y `ToolboxModal`.
+- Las ventanas de grupo solo son visibles mientras `ToolGroupsModal` está abierto (desplegado o contraído) y usan `zIndex` normalizado (`260..269`) al pasar al frente.
+- Al activar **Configuración de grupo**, se muestra un *backdrop* detrás de la ventana en configuración y `ToolboxModal`, se deshabilitan los botones y el cierre de la ventana, y se habilita **Drag & Drop bidireccional** entre `ToolboxModal` y las casillas de `ToolGroupWindow`.
 
 ### Persistencia local (`.fow`)
 - Exporta e importa un JSON `.fow` con la máscara PNG de la niebla, configuración de Fog, configuración de Ping, estado del Toolbar, nombre del mapa (`imageName`) y `toolGroups` (siempre restaurados con `isActive: false`).
@@ -146,6 +150,13 @@ npm.cmd run build
 
 ## 6. Changelog
 
+- **2026-12-29 / 2026-12-30**
+  - Fuente única de nombres e íconos en `src/utils/toolMetadata.js` conectada a `ToolbarButton.jsx` y `toolRegistry.js`.
+  - Primitivas UI compartidas (`.ui-modal-header`, `.ui-input`, `.ui-btn`, `.ui-icon-btn`) migradas a `src/styles/global.css`.
+  - `ToolboxModal` con listado scrollable de herramientas disponibles, clic para agregar y **Drag & Drop bidireccional** con `ToolGroupWindow`.
+  - Bloqueo global de herramientas (`requiresMap`) sin mapa cargado, desactivación de cierre/acciones durante configuración de grupo, cursores `grab`/`grabbing` y persistencia de posición de grupos en `.fow`.
+  - Normalización automática de `zIndex` en `useToolGroupsStore.js` para evitar crecimiento infinito.
+  - Soporte de `File System Access API` (`fileHandleStore.js`) para reabrir mapas desde `IndexedDB` al cargar sesiones `.fow`.
 - **2026-12-26**
   - Botones del `Toolbar` unificados en `ToolbarButton.jsx` con etiquetas en español (`@container`) y soporte visual para badges de hotkeys (`useHotkeysStore.js`).
   - Corregido input numérico de `ZoomSlider.jsx` para permitir escritura libre antes de validar rango.

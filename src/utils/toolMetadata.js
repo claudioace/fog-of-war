@@ -1,0 +1,16 @@
+export const TOOL_METADATA = {
+  rotateToolbar: { id: 'rotateToolbar', label: 'Rotar barra', icon: 'screen_rotation_up' },
+  flipToolbarSide: { id: 'flipToolbarSide', label: 'Cambiar lado', icon: 'swap_horiz' },
+  loadMap: { id: 'loadMap', label: 'Cargar mapa', icon: 'add_photo_alternate' },
+  pan: { id: 'pan', label: 'Mover', icon: 'pan_tool' },
+  eraser: { id: 'eraser', label: 'Borrador', icon: 'ink_eraser' },
+  brush: { id: 'brush', label: 'Pincel', icon: 'brush' },
+  zoom: { id: 'zoom', label: 'Zoom', icon: 'zoom_in' },
+  ping: { id: 'ping', label: 'Ping', icon: 'radar' },
+  saveSession: { id: 'saveSession', label: 'Guardar', icon: 'save' },
+  loadSession: { id: 'loadSession', label: 'Cargar', icon: 'folder_open' },
+  settings: { id: 'settings', label: 'Ajustes', icon: 'tune' },
+  playerScreen: { id: 'playerScreen', label: 'Duplicar Pantalla', icon: 'open_in_new' },
+  flipPlayer: { id: 'flipPlayer', label: 'Voltear 180°', icon: 'screen_rotation' },
+  toolGroups: { id: 'toolGroups', label: 'Grupos', icon: 'dashboard_customize' },
+};

@@ -8,13 +8,8 @@ export default function FogSettingsButton() {
   return (
     <ToolbarButton
       toolId="settings"
-      label="Ajustes"
       isActive={isSettingsOpen}
       onClick={appController.toggleSettingsModal}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        tune
-      </span>
-    </ToolbarButton>
+    />
   );
 }

@@ -6,6 +6,7 @@ export const useVisorStore = create((set) => ({
   imageUrl: null,
   imageName: null,
   dimensions: { width: 0, height: 0 },
+  pendingSessionMap: null,
   activeTool: 'none', // 'none' | 'pan' | 'eraser' | 'brush' | 'zoom'
   pan: { x: 0, y: 0 },
   zoomPercent: 100,
@@ -18,6 +19,7 @@ export const useVisorStore = create((set) => ({
   isPlayerFlipped: false,
   setImage: (imageUrl, dimensions, imageName = null) =>
     set({ imageUrl, imageName, dimensions, pan: { x: 0, y: 0 } }),
+  setPendingSessionMap: (pendingSessionMap) => set({ pendingSessionMap }),
   toggleTool: (tool) =>
     set((state) => ({
       activeTool: state.activeTool === tool ? 'none' : tool,

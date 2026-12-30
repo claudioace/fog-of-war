@@ -10,13 +10,8 @@ export default function DuplicateScreenButton() {
   return (
     <ToolbarButton
       toolId="playerScreen"
-      label="Jugadores"
       isActive={isPlayerWindowOpen}
       onClick={appController.togglePlayerWindow}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        open_in_new
-      </span>
-    </ToolbarButton>
+    />
   );
 }

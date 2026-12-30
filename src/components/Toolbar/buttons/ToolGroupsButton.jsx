@@ -8,13 +8,8 @@ export default function ToolGroupsButton() {
   return (
     <ToolbarButton
       toolId="toolGroups"
-      label="Grupos"
       isActive={isModalOpen}
       onClick={appController.toggleToolGroupsModal}
-    >
-      <span className="material-symbols-outlined toolbar-button__icon">
-        dashboard_customize
-      </span>
-    </ToolbarButton>
+    />
   );
 }

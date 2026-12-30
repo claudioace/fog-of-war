@@ -5,6 +5,39 @@ import { useToolbarStore } from '../store/useToolbarStore';
 import { MAX_VISOR_SIZE, useVisorStore } from '../store/useVisorStore';
 import { exportSessionFile, parseSessionFile } from '../utils/sessionStorage';
 
+function createMapThumbnail(imageUrl, maxSide = 280) {
+  return new Promise((resolve) => {
+    if (!imageUrl) {
+      resolve(null);
+      return;
+    }
+    const img = new Image();
+    img.onload = () => {
+      const largest = Math.max(img.naturalWidth, img.naturalHeight);
+      if (!largest) {
+        resolve(null);
+        return;
+      }
+      const scale = largest > maxSide ? maxSide / largest : 1;
+      const width = Math.max(1, Math.round(img.naturalWidth * scale));
+      const height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(img, 0, 0, width, height);
+      const dataUrl = canvas.toDataURL('image/webp', 0.72);
+      resolve(dataUrl.startsWith('data:image/webp') ? dataUrl : canvas.toDataURL('image/jpeg', 0.72));
+    };
+    img.onerror = () => resolve(null);
+    img.src = imageUrl;
+  });
+}
+
 function calculateScaledDimensions(naturalWidth, naturalHeight) {
   const maxSide = Math.max(naturalWidth, naturalHeight);
   if (maxSide <= MAX_VISOR_SIZE) {
@@ -64,18 +97,49 @@ export const appController = {
     }
   },
 
+  measureImageFile: (file) =>
+    new Promise((resolve, reject) => {
+      if (!file) {
+        reject(new Error('No file provided'));
+        return;
+      }
+      const objectUrl = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const dimensions = calculateScaledDimensions(img.naturalWidth, img.naturalHeight);
+        resolve({ objectUrl, dimensions, fileName: file.name });
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(objectUrl);
+        reject(new Error('Could not load image'));
+      };
+      img.src = objectUrl;
+    }),
+
+  applyMeasuredImage: ({ objectUrl, dimensions, fileName }) => {
+    const prevUrl = useVisorStore.getState().imageUrl;
+    if (prevUrl && prevUrl.startsWith('blob:')) {
+      URL.revokeObjectURL(prevUrl);
+    }
+    useVisorStore.getState().setImage(objectUrl, dimensions, fileName);
+  },
+
   loadMapImage: (file) => {
     if (!file) return;
+    const prevUrl = useVisorStore.getState().imageUrl;
     const objectUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
+      if (prevUrl && prevUrl.startsWith('blob:')) {
+        URL.revokeObjectURL(prevUrl);
+      }
       const dimensions = calculateScaledDimensions(img.naturalWidth, img.naturalHeight);
       useVisorStore.getState().setImage(objectUrl, dimensions, file.name);
     };
     img.src = objectUrl;
   },
 
-  saveSession: () => {
+  saveSession: async () => {
     const { imageUrl, imageName, dimensions } = useVisorStore.getState();
     const { fogCanvas, type, color, opacity, patternScale } = useFogStore.getState();
     const { pingConfig } = usePingStore.getState();
@@ -89,9 +153,11 @@ export const appController = {
     }
 
     const fogDataUrl = fogCanvas.toDataURL('image/png');
+    const thumbnailDataUrl = await createMapThumbnail(imageUrl);
     exportSessionFile({
       imageName,
       dimensions,
+      thumbnailDataUrl,
       fogDataUrl,
       fogConfig: { type, color, opacity, patternScale },
       pingConfig,
@@ -107,6 +173,7 @@ export const appController = {
     if (!file) return;
     try {
       const data = await parseSessionFile(file);
+      const restoredItems = [];
 
       if (data.toolbar) {
         useToolbarStore.setState({
@@ -115,10 +182,12 @@ export const appController = {
           horizontalSide: data.toolbar.horizontalSide ?? 'top',
           verticalSide: data.toolbar.verticalSide ?? 'left',
         });
+        restoredItems.push('Barra de herramientas');
       }
 
       if (data.fog?.config) {
         useFogStore.getState().setFogConfig(data.fog.config);
+        restoredItems.push('Configuración de niebla');
       }
 
       if (data.ping) {
@@ -126,22 +195,25 @@ export const appController = {
           ...DEFAULT_PING_CONFIG,
           ...data.ping,
         });
+        restoredItems.push('Configuración de ping');
       }
 
       if (Array.isArray(data.toolGroups)) {
         useToolGroupsStore.getState().setGroups(data.toolGroups);
+        restoredItems.push('Grupos de herramientas');
       }
 
       if (data.fog?.dataUrl) {
         useFogStore.getState().setPendingFogDataUrl(data.fog.dataUrl);
+        restoredItems.push('Máscara de niebla');
       }
 
-      const currentImageUrl = useVisorStore.getState().imageUrl;
-      if (!currentImageUrl && data.map?.imageName) {
-        window.alert(
-          `Session loaded. Please select the map image: "${data.map.imageName}"`
-        );
-      }
+      useVisorStore.getState().setPendingSessionMap({
+        imageName: data.map?.imageName || null,
+        dimensions: data.map?.dimensions || null,
+        thumbnailDataUrl: data.map?.thumbnailDataUrl || null,
+        restoredItems,
+      });
     } catch {
       window.alert('Could not load the session file. Please check the file format.');
     }

@@ -15,45 +15,11 @@
   width: 340px;
 }
 
-.tool-groups-modal__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 14px;
-  background-color: #1b1d24;
-  border-bottom: 1px solid #343846;
-  cursor: grab;
-  user-select: none;
-}
-
-.tool-groups-modal__header--dragging {
-  cursor: grabbing;
-}
-
-.tool-groups-modal__title {
-  margin: 0;
-  font-size: 14px;
-  font-weight: 600;
-}
-
 .tool-groups-modal__header-actions {
   display: flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
-}
-
-.tool-groups-modal__icon-btn {
-  border: none;
-  background: transparent;
-  color: var(--c-text-muted);
-  font-size: 14px;
-  padding: 2px 4px;
-  cursor: pointer;
-}
-
-.tool-groups-modal__icon-btn:hover {
-  color: #ffffff;
 }
 
 .tool-groups-modal__grip {
@@ -107,15 +73,6 @@
   color: #d0d5e2;
 }
 
-.tool-groups-modal__field input {
-  padding: 6px 8px;
-  border: 1px solid #3f4454;
-  border-radius: 6px;
-  background-color: #1c1e24;
-  color: #ffffff;
-  font-size: 13px;
-}
-
 .tool-groups-modal__grid-inputs {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -131,32 +88,6 @@
   color: #ffd43b;
   font-size: 11px;
   line-height: 1.35;
-}
-
-.tool-groups-modal__btn {
-  padding: 8px 10px;
-  border-radius: 6px;
-  border: 1px solid transparent;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-}
-
-.tool-groups-modal__btn:disabled {
-  opacity: 0.45;
-  cursor: not-allowed;
-}
-
-.tool-groups-modal__btn--primary {
-  background-color: #364fc7;
-  border-color: #4c6ef5;
-  color: #ffffff;
-}
-
-.tool-groups-modal__btn--danger {
-  background-color: #862e2e;
-  border-color: #c92a2a;
-  color: #ffffff;
 }
 
 .tool-groups-modal__list-panel {

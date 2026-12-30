@@ -1,4 +1,5 @@
 import { useHotkeysStore } from '../../../store/useHotkeysStore';
+import { TOOL_METADATA } from '../../../utils/toolMetadata';
 import './ToolbarButton.css';
 
 export default function ToolbarButton({
@@ -12,6 +13,8 @@ export default function ToolbarButton({
   const hotkey = useHotkeysStore((state) =>
     toolId ? state.hotkeys[toolId] : null
   );
+  const resolvedLabel = label ?? (toolId ? TOOL_METADATA[toolId]?.label : '');
+  const defaultIcon = toolId ? TOOL_METADATA[toolId]?.icon : null;
 
   return (
     <button
@@ -20,11 +23,17 @@ export default function ToolbarButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={isActive}
-      title={label}
-      aria-label={label}
+      title={resolvedLabel}
+      aria-label={resolvedLabel}
     >
-      <span className="toolbar-button__label">{label}</span>
-      {children}
+      <span className="toolbar-button__label">{resolvedLabel}</span>
+      {children ?? (
+        defaultIcon && (
+          <span className="material-symbols-outlined toolbar-button__icon">
+            {defaultIcon}
+          </span>
+        )
+      )}
       {hotkey && <kbd className="toolbar-button__hotkey">{hotkey}</kbd>}
     </button>
   );
