@@ -29,7 +29,7 @@ export function exportSessionFile({
     toolGroups: toolGroups || [],
   };
 
-  const blob = new Blob([JSON.stringify(payload, null, 2)], {
+  const blob = new Blob([JSON.stringify(payload)], {
     type: 'application/json',
   });
   const url = URL.createObjectURL(blob);

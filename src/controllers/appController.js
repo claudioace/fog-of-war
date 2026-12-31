@@ -153,7 +153,35 @@ export const appController = {
       return;
     }
 
-    const fogDataUrl = maskCanvas.toDataURL('image/png');
+const MAX_EXPORTED_MASK_SIZE = 1000;
+
+/**
+ * Exports the fog mask canvas as a compact WebP data URL,
+ * scaling it down if its longest side exceeds MAX_EXPORTED_MASK_SIZE.
+ */
+function exportMaskDataUrl(maskCanvas) {
+  const { width, height } = maskCanvas;
+  const maxSide = Math.max(width, height);
+
+  if (maxSide <= MAX_EXPORTED_MASK_SIZE) {
+    return maskCanvas.toDataURL('image/webp', 0.85);
+  }
+
+  const scale = MAX_EXPORTED_MASK_SIZE / maxSide;
+  const scaledCanvas = document.createElement('canvas');
+  scaledCanvas.width = Math.max(1, Math.round(width * scale));
+  scaledCanvas.height = Math.max(1, Math.round(height * scale));
+
+  const ctx = scaledCanvas.getContext('2d');
+  if (!ctx) {
+    return maskCanvas.toDataURL('image/webp', 0.85);
+  }
+
+  ctx.drawImage(maskCanvas, 0, 0, scaledCanvas.width, scaledCanvas.height);
+  return scaledCanvas.toDataURL('image/webp', 0.85);
+}
+
+    const fogDataUrl = exportMaskDataUrl(maskCanvas);
     const thumbnailDataUrl = await createMapThumbnail(imageUrl);
     exportSessionFile({
       imageName,
@@ -175,6 +203,19 @@ export const appController = {
     try {
       const data = await parseSessionFile(file);
       const restoredItems = [];
+
+      // Reset visor state so the session loads cleanly from scratch
+      useVisorStore.setState({
+        imageUrl: null,
+        imageName: null,
+        dimensions: { width: 0, height: 0 },
+        pendingSessionMap: null,
+        activeTool: 'none',
+        pan: { x: 0, y: 0 },
+        zoomPercent: 100,
+        playerCamera: { x: 0, y: 0 },
+        playerScale: 1,
+      });
 
       if (data.toolbar) {
         useToolbarStore.setState({
