@@ -7,9 +7,11 @@ export const useFogStore = create((set) => ({
   patternScale: 1,
   isSettingsOpen: false,
   fogCanvas: null,
+  maskCanvas: null,
   pendingFogDataUrl: null,
   setFogConfig: (partial) => set((state) => ({ ...state, ...partial })),
   setFogCanvas: (fogCanvas) => set({ fogCanvas }),
+  setMaskCanvas: (maskCanvas) => set({ maskCanvas }),
   setPendingFogDataUrl: (pendingFogDataUrl) => set({ pendingFogDataUrl }),
   toggleSettingsOpen: () =>
     set((state) => ({ isSettingsOpen: !state.isSettingsOpen })),

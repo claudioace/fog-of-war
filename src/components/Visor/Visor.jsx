@@ -38,6 +38,7 @@ export default function Visor({ isPlayerView = false }) {
   const pingTriggerId = usePingStore((state) => state.pingTriggerId);
   const pendingFogDataUrl = useFogStore((state) => state.pendingFogDataUrl);
   const setFogCanvas = useFogStore((state) => state.setFogCanvas);
+  const setMaskCanvas = useFogStore((state) => state.setMaskCanvas);
   const setPendingFogDataUrl = useFogStore((state) => state.setPendingFogDataUrl);
 
   const [isDragging, setIsDragging] = useState(false);
@@ -325,6 +326,7 @@ export default function Visor({ isPlayerView = false }) {
       maskCtx.fillRect(0, 0, dimensions.width, dimensions.height);
     }
     maskCanvasRef.current = maskCanvas;
+    setMaskCanvas(maskCanvas);
 
     const styledCanvas = document.createElement('canvas');
     styledCanvas.width = dimensions.width;

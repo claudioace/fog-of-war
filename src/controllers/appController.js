@@ -141,25 +141,26 @@ export const appController = {
 
   saveSession: async () => {
     const { imageUrl, imageName, dimensions } = useVisorStore.getState();
-    const { fogCanvas, type, color, opacity, patternScale } = useFogStore.getState();
+    const { fogCanvas, maskCanvas, type, color, patternScale } =
+      useFogStore.getState();
     const { pingConfig } = usePingStore.getState();
     const { groups } = useToolGroupsStore.getState();
     const { isOpen, orientation, horizontalSide, verticalSide } =
       useToolbarStore.getState();
 
-    if (!imageUrl || !fogCanvas) {
+    if (!imageUrl || !fogCanvas || !maskCanvas) {
       window.alert('Load a map image before saving a session.');
       return;
     }
 
-    const fogDataUrl = fogCanvas.toDataURL('image/png');
+    const fogDataUrl = maskCanvas.toDataURL('image/png');
     const thumbnailDataUrl = await createMapThumbnail(imageUrl);
     exportSessionFile({
       imageName,
       dimensions,
       thumbnailDataUrl,
       fogDataUrl,
-      fogConfig: { type, color, opacity, patternScale },
+      fogConfig: { type, color, patternScale },
       pingConfig,
       toolbarState: { isOpen, orientation, horizontalSide, verticalSide },
       toolGroups: groups.map(({ isActive, ...rest }) => ({
