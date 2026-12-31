@@ -15,6 +15,7 @@ export default function ToolbarButton({
   );
   const resolvedLabel = label ?? (toolId ? TOOL_METADATA[toolId]?.label : '');
   const defaultIcon = toolId ? TOOL_METADATA[toolId]?.icon : null;
+  const badgeIcon = toolId ? TOOL_METADATA[toolId]?.badgeIcon : null;
 
   return (
     <button
@@ -29,8 +30,15 @@ export default function ToolbarButton({
       <span className="toolbar-button__label">{resolvedLabel}</span>
       {children ?? (
         defaultIcon && (
-          <span className="material-symbols-outlined toolbar-button__icon">
-            {defaultIcon}
+          <span className="toolbar-button__icon-wrap">
+            <span className="material-symbols-outlined toolbar-button__icon">
+              {defaultIcon}
+            </span>
+            {badgeIcon && (
+              <span className="material-symbols-outlined toolbar-button__badge-icon">
+                {badgeIcon}
+              </span>
+            )}
           </span>
         )
       )}

@@ -1,5 +1,6 @@
 import { useFogStore } from '../store/useFogStore';
 import { DEFAULT_PING_CONFIG, usePingStore } from '../store/usePingStore';
+import { useHotkeysStore } from '../store/useHotkeysStore';
 import { useToolGroupsStore } from '../store/useToolGroupsStore';
 import { useToolbarStore } from '../store/useToolbarStore';
 import { MAX_VISOR_SIZE, useVisorStore } from '../store/useVisorStore';
@@ -55,6 +56,27 @@ let playerWindowRef = null;
 
 export const appController = {
   toggleToolbarOpen: () => useToolbarStore.getState().toggleOpen(),
+  toggleConfigureToolbar: () => useToolbarStore.getState().toggleConfiguring(),
+  resetFog: () => {
+    const { imageUrl } = useVisorStore.getState();
+    const { maskCanvas } = useFogStore.getState();
+    if (!imageUrl || !maskCanvas) return;
+
+    const confirmed = window.confirm(
+      '¿Cubrir todo el mapa con niebla de guerra nuevamente? Se perderán las zonas reveladas.'
+    );
+    if (!confirmed) return;
+
+    const ctx = maskCanvas.getContext('2d');
+    if (!ctx) return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+    ctx.restore();
+
+    useFogStore.getState().setPendingFogDataUrl(maskCanvas.toDataURL('image/png'));
+  },
   rotateToolbar: () => useToolbarStore.getState().toggleOrientation(),
   flipToolbarSide: () => useToolbarStore.getState().toggleSide(),
   togglePanTool: () => useVisorStore.getState().toggleTool('pan'),
@@ -70,8 +92,12 @@ export const appController = {
   triggerPing: () => usePingStore.getState().triggerPing(),
   updatePingConfig: (partial) => usePingStore.getState().updatePingConfig(partial),
   setFogConfig: (partial) => useFogStore.getState().setFogConfig(partial),
-  toggleSettingsModal: () => useFogStore.getState().toggleSettingsOpen(),
-  closeSettingsModal: () => useFogStore.getState().setSettingsOpen(false),
+  toggleFogSettingsModal: () => useFogStore.getState().toggleSettingsOpen(),
+  closeFogSettingsModal: () => useFogStore.getState().setSettingsOpen(false),
+  togglePingSettingsModal: () => usePingStore.getState().toggleSettingsOpen(),
+  closePingSettingsModal: () => usePingStore.getState().setSettingsOpen(false),
+  toggleHotkeysModal: () => useHotkeysStore.getState().toggleModalOpen(),
+  closeHotkeysModal: () => useHotkeysStore.getState().setModalOpen(false),
   togglePlayerFlipped: () => useVisorStore.getState().togglePlayerFlipped(),
   toggleToolGroupsModal: () => useToolGroupsStore.getState().toggleModal(),
   closeToolGroupsModal: () => useToolGroupsStore.getState().setModalOpen(false),
@@ -145,8 +171,9 @@ export const appController = {
       useFogStore.getState();
     const { pingConfig } = usePingStore.getState();
     const { groups } = useToolGroupsStore.getState();
-    const { isOpen, orientation, horizontalSide, verticalSide } =
+    const { isOpen, orientation, horizontalSide, verticalSide, items } =
       useToolbarStore.getState();
+    const { hotkeys, wheelHotkeys } = useHotkeysStore.getState();
 
     if (!imageUrl || !fogCanvas || !maskCanvas) {
       window.alert('Load a map image before saving a session.');
@@ -190,11 +217,13 @@ function exportMaskDataUrl(maskCanvas) {
       fogDataUrl,
       fogConfig: { type, color, patternScale },
       pingConfig,
-      toolbarState: { isOpen, orientation, horizontalSide, verticalSide },
+      toolbarState: { isOpen, orientation, horizontalSide, verticalSide, items },
       toolGroups: groups.map(({ isActive, ...rest }) => ({
         ...rest,
         isActive: false,
       })),
+      hotkeys,
+      wheelHotkeys,
     });
   },
 
@@ -223,6 +252,9 @@ function exportMaskDataUrl(maskCanvas) {
           orientation: data.toolbar.orientation ?? 'horizontal',
           horizontalSide: data.toolbar.horizontalSide ?? 'top',
           verticalSide: data.toolbar.verticalSide ?? 'left',
+          ...(Array.isArray(data.toolbar.items)
+            ? { items: data.toolbar.items }
+            : {}),
         });
         restoredItems.push('Barra de herramientas');
       }
@@ -243,6 +275,19 @@ function exportMaskDataUrl(maskCanvas) {
       if (Array.isArray(data.toolGroups)) {
         useToolGroupsStore.getState().setGroups(data.toolGroups);
         restoredItems.push('Grupos de herramientas');
+      }
+
+      if (data.hotkeys && typeof data.hotkeys === 'object') {
+        useHotkeysStore.setState((state) => ({
+          hotkeys: { ...state.hotkeys, ...data.hotkeys },
+        }));
+        restoredItems.push('Hotkeys');
+      }
+
+      if (data.wheelHotkeys && typeof data.wheelHotkeys === 'object') {
+        useHotkeysStore.setState((state) => ({
+          wheelHotkeys: { ...state.wheelHotkeys, ...data.wheelHotkeys },
+        }));
       }
 
       if (data.fog?.dataUrl) {

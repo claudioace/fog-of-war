@@ -1,14 +1,22 @@
 import { useRef, useState } from 'react';
+import {
+  TOOLBAR_TOTAL_CELLS,
+  useToolbarStore,
+} from '../../store/useToolbarStore';
 import { useToolGroupsStore } from '../../store/useToolGroupsStore';
+import { TOOL_METADATA } from '../../utils/toolMetadata';
 import { TOOL_REGISTRY } from '../../utils/toolRegistry';
 import './ToolboxModal.css';
 
-export default function ToolboxModal({ groupId }) {
+export default function ToolboxModal({ groupId, isToolbar = false }) {
   const nextZIndex = useToolGroupsStore((state) => state.nextZIndex);
   const groups = useToolGroupsStore((state) => state.groups);
   const dragState = useToolGroupsStore((state) => state.dragState);
   const setDragState = useToolGroupsStore((state) => state.setDragState);
   const addToolToGroup = useToolGroupsStore((state) => state.addToolToGroup);
+
+  const toolbarItems = useToolbarStore((state) => state.items);
+  const addToolToToolbar = useToolbarStore((state) => state.addToolToToolbar);
 
   const [position, setPosition] = useState(() => ({
     x: Math.max(20, Math.min(540, window.innerWidth - 310)),
@@ -20,15 +28,20 @@ export default function ToolboxModal({ groupId }) {
   const dragOffsetRef = useRef({ x: 0, y: 0 });
   const toolDragStartRef = useRef(null);
 
-  if (!groupId) return null;
+  if (!groupId && !isToolbar) return null;
 
-  const group = groups.find((g) => g.id === groupId);
-  if (!group) return null;
+  const group = groupId ? groups.find((g) => g.id === groupId) : null;
+  if (groupId && !group) return null;
 
-  const items = group.items || [];
+  const items = isToolbar ? toolbarItems : group.items || [];
   const usedToolIds = new Set(items.map((item) => item.toolId));
-  const availableTools = TOOL_REGISTRY.filter((t) => !usedToolIds.has(t.id));
-  const hasSpace = items.length < group.rows * group.cols - 1;
+  const baseTools = isToolbar
+    ? [...TOOL_REGISTRY, TOOL_METADATA.toolGroups]
+    : TOOL_REGISTRY;
+  const availableTools = baseTools.filter((t) => !usedToolIds.has(t.id));
+  const hasSpace = isToolbar
+    ? items.length < TOOLBAR_TOTAL_CELLS
+    : items.length < group.rows * group.cols - 1;
 
   const handleHeaderPointerDown = (event) => {
     if (event.target.closest('button')) return;
@@ -82,7 +95,15 @@ export default function ToolboxModal({ groupId }) {
       const toolboxEl = el?.closest('[data-drop-toolbox="true"]');
 
       let hoverCellIndex = null;
-      if (cellEl && cellEl.dataset.dropGroup === groupId) {
+      if (isToolbar) {
+        if (cellEl && cellEl.dataset.dropToolbar === 'true') {
+          const idx = Number(cellEl.dataset.dropCell);
+          const isOccupied = items.some((i) => i.cellIndex === idx);
+          if (idx >= 0 && idx < TOOLBAR_TOTAL_CELLS && !isOccupied) {
+            hoverCellIndex = idx;
+          }
+        }
+      } else if (cellEl && cellEl.dataset.dropGroup === groupId) {
         const idx = Number(cellEl.dataset.dropCell);
         const maxToolCells = group.rows * group.cols - 1;
         const isOccupied = items.some((i) => i.cellIndex === idx);
@@ -109,9 +130,17 @@ export default function ToolboxModal({ groupId }) {
 
     const currentDrag = useToolGroupsStore.getState().dragState;
     if (!info.moved && hasSpace) {
-      addToolToGroup(groupId, info.tool.id);
+      if (isToolbar) {
+        addToolToToolbar(info.tool.id);
+      } else {
+        addToolToGroup(groupId, info.tool.id);
+      }
     } else if (info.moved && currentDrag?.hoverCellIndex !== null && currentDrag?.hoverCellIndex !== undefined) {
-      addToolToGroup(groupId, info.tool.id, currentDrag.hoverCellIndex);
+      if (isToolbar) {
+        addToolToToolbar(info.tool.id, currentDrag.hoverCellIndex);
+      } else {
+        addToolToGroup(groupId, info.tool.id, currentDrag.hoverCellIndex);
+      }
     }
 
     toolDragStartRef.current = null;
@@ -144,7 +173,13 @@ export default function ToolboxModal({ groupId }) {
           <button
             type="button"
             className="ui-icon-btn"
-            onClick={() => useToolGroupsStore.getState().closeGroupConfig()}
+            onClick={() => {
+              if (isToolbar) {
+                useToolbarStore.getState().setConfiguring(false);
+              } else {
+                useToolGroupsStore.getState().closeGroupConfig();
+              }
+            }}
             aria-label="Cerrar caja de herramientas"
             title="Cerrar"
           >

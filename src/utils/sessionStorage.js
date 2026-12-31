@@ -11,6 +11,8 @@ export function exportSessionFile({
   pingConfig,
   toolbarState,
   toolGroups,
+  hotkeys,
+  wheelHotkeys,
 }) {
   const payload = {
     version: 1,
@@ -27,6 +29,8 @@ export function exportSessionFile({
     ping: pingConfig,
     toolbar: toolbarState,
     toolGroups: toolGroups || [],
+    hotkeys: hotkeys || null,
+    wheelHotkeys: wheelHotkeys || null,
   };
 
   const blob = new Blob([JSON.stringify(payload)], {

@@ -13,6 +13,10 @@ export const usePingStore = create((set) => ({
   pingConfig: DEFAULT_PING_CONFIG,
   pingTriggerId: 0,
   remoteCursor: null,
+  isSettingsOpen: false,
+  toggleSettingsOpen: () =>
+    set((state) => ({ isSettingsOpen: !state.isSettingsOpen })),
+  setSettingsOpen: (isSettingsOpen) => set({ isSettingsOpen }),
   triggerPing: () => set((state) => ({ pingTriggerId: state.pingTriggerId + 1 })),
   setRemoteCursor: (remoteCursor) => set({ remoteCursor }),
   updatePingConfig: (partialConfig) =>

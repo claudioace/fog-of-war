@@ -9,8 +9,12 @@ export const TOOL_METADATA = {
   ping: { id: 'ping', label: 'Ping', icon: 'radar' },
   saveSession: { id: 'saveSession', label: 'Guardar', icon: 'save' },
   loadSession: { id: 'loadSession', label: 'Cargar', icon: 'folder_open' },
-  settings: { id: 'settings', label: 'Ajustes', icon: 'tune' },
+  fogSettings: { id: 'fogSettings', label: 'Config Niebla', icon: 'mist', badgeIcon: 'settings' },
+  pingSettings: { id: 'pingSettings', label: 'Config Ping', icon: 'radar', badgeIcon: 'settings' },
   playerScreen: { id: 'playerScreen', label: 'Duplicar Pantalla', icon: 'open_in_new' },
   flipPlayer: { id: 'flipPlayer', label: 'Voltear 180°', icon: 'screen_rotation' },
   toolGroups: { id: 'toolGroups', label: 'Grupos', icon: 'dashboard_customize' },
+  configureToolbar: { id: 'configureToolbar', label: 'Configurar', icon: 'build' },
+  resetFog: { id: 'resetFog', label: 'Niebla', icon: 'mist' },
+  hotkeys: { id: 'hotkeys', label: 'Hotkeys', icon: 'keyboard' },
 };

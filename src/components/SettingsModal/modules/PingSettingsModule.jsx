@@ -1,5 +1,6 @@
 import { appController } from '../../../controllers/appController';
 import { usePingStore } from '../../../store/usePingStore';
+import HotkeyInput from '../HotkeyInput';
 
 export default function PingSettingsModule() {
   const pingConfig = usePingStore((state) => state.pingConfig);
@@ -126,6 +127,9 @@ export default function PingSettingsModule() {
       >
         Probar Ping
       </button>
+
+      <HotkeyInput toolId="ping" label="Hotkey Ping" />
+      <HotkeyInput toolId="pingSettings" label="Hotkey Config Ping" />
     </div>
   );
 }

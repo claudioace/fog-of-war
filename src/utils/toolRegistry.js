@@ -8,11 +8,14 @@ export const TOOL_REGISTRY = [
   { ...TOOL_METADATA.zoom, requiresMap: true, action: () => appController.toggleZoomTool() },
   { ...TOOL_METADATA.ping, action: () => appController.triggerPing() },
   { ...TOOL_METADATA.saveSession, action: () => appController.saveSession() },
-  { ...TOOL_METADATA.settings, action: () => appController.toggleSettingsModal() },
+  { ...TOOL_METADATA.fogSettings, action: () => appController.toggleFogSettingsModal() },
+  { ...TOOL_METADATA.pingSettings, action: () => appController.togglePingSettingsModal() },
   { ...TOOL_METADATA.playerScreen, action: () => appController.togglePlayerWindow() },
   { ...TOOL_METADATA.flipPlayer, action: () => appController.togglePlayerFlipped() },
   { ...TOOL_METADATA.rotateToolbar, action: () => appController.rotateToolbar() },
   { ...TOOL_METADATA.flipToolbarSide, action: () => appController.flipToolbarSide() },
+  { ...TOOL_METADATA.resetFog, requiresMap: true, action: () => appController.resetFog() },
+  { ...TOOL_METADATA.hotkeys, action: () => appController.toggleHotkeysModal() },
 ];
 
 export const TOOL_MAP = Object.fromEntries(

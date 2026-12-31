@@ -1,18 +1,5 @@
+import { useEffect } from 'react';
 import Toolbar from './components/Toolbar/Toolbar';
-import RotateToolbarButton from './components/Toolbar/buttons/RotateToolbarButton';
-import FlipToolbarSideButton from './components/Toolbar/buttons/FlipToolbarSideButton';
-import LoadImageButton from './components/Toolbar/buttons/LoadImageButton';
-import PanButton from './components/Toolbar/buttons/PanButton';
-import EraserButton from './components/Toolbar/buttons/EraserButton';
-import BrushButton from './components/Toolbar/buttons/BrushButton';
-import ZoomButton from './components/Toolbar/buttons/ZoomButton';
-import PingButton from './components/Toolbar/buttons/PingButton';
-import SaveSessionButton from './components/Toolbar/buttons/SaveSessionButton';
-import LoadSessionButton from './components/Toolbar/buttons/LoadSessionButton';
-import FogSettingsButton from './components/Toolbar/buttons/FogSettingsButton';
-import DuplicateScreenButton from './components/Toolbar/buttons/DuplicateScreenButton';
-import FlipPlayerScreenButton from './components/Toolbar/buttons/FlipPlayerScreenButton';
-import ToolGroupsButton from './components/Toolbar/buttons/ToolGroupsButton';
 import ToolGroupsModal from './components/ToolGroupsModal/ToolGroupsModal';
 import RestoreSessionModal from './components/RestoreSessionModal/RestoreSessionModal';
 import ToolGroupWindow from './components/ToolGroupWindow/ToolGroupWindow';
@@ -23,9 +10,18 @@ import PingSettingsModule from './components/SettingsModal/modules/PingSettingsM
 import EraserSlider from './components/EraserSlider/EraserSlider';
 import ZoomSlider from './components/ZoomSlider/ZoomSlider';
 import PingOverlay from './components/PingOverlay/PingOverlay';
+import HotkeysModal from './components/HotkeysModal/HotkeysModal';
 import Visor from './components/Visor/Visor';
+import { useToolbarStore } from './store/useToolbarStore';
 import { useToolGroupsStore } from './store/useToolGroupsStore';
 import { useVisorStore } from './store/useVisorStore';
+import { useFogStore } from './store/useFogStore';
+import { usePingStore } from './store/usePingStore';
+import {
+  parseKeyboardEventToHotkey,
+  useHotkeysStore,
+} from './store/useHotkeysStore';
+import { TOOL_MAP } from './utils/toolRegistry';
 
 export default function App() {
   const isPlayerView =
@@ -38,7 +34,103 @@ export default function App() {
   const configuringGroupId = useToolGroupsStore(
     (state) => state.configuringGroupId
   );
+  const isConfiguringToolbar = useToolbarStore((state) => state.isConfiguring);
+  const isFogSettingsOpen = useFogStore((state) => state.isSettingsOpen);
+  const isPingSettingsOpen = usePingStore((state) => state.isSettingsOpen);
   const nextZIndex = useToolGroupsStore((state) => state.nextZIndex);
+
+  useEffect(() => {
+    if (isPlayerView) return;
+
+    const handleKeyDown = (event) => {
+      if (event.target?.closest?.('input, textarea, select')) return;
+      if (
+        useToolbarStore.getState().isConfiguring ||
+        useToolGroupsStore.getState().configuringGroupId
+      ) {
+        return;
+      }
+
+      const combo = parseKeyboardEventToHotkey(event);
+      if (!combo) return;
+
+      const { hotkeys } = useHotkeysStore.getState();
+      const matchedToolId = Object.keys(hotkeys).find(
+        (id) => hotkeys[id] === combo
+      );
+      if (!matchedToolId) return;
+
+      const tool = TOOL_MAP[matchedToolId];
+      if (!tool) return;
+
+      event.preventDefault();
+      if (tool.requiresMap && !useVisorStore.getState().imageUrl) return;
+      tool.action?.();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isPlayerView]);
+
+  useEffect(() => {
+    if (isPlayerView) return;
+
+    const handleWheel = (event) => {
+      if (
+        useToolbarStore.getState().isConfiguring ||
+        useToolGroupsStore.getState().configuringGroupId ||
+        useHotkeysStore.getState().isModalOpen
+      ) {
+        return;
+      }
+
+      if (event.metaKey) return;
+      const modCount =
+        (event.ctrlKey ? 1 : 0) +
+        (event.altKey ? 1 : 0) +
+        (event.shiftKey ? 1 : 0);
+      if (modCount > 1) return;
+
+      let wheelCombo = 'wheel';
+      if (event.ctrlKey) wheelCombo = 'Ctrl+wheel';
+      else if (event.altKey) wheelCombo = 'Alt+wheel';
+      else if (event.shiftKey) wheelCombo = 'Shift+wheel';
+
+      const { wheelHotkeys } = useHotkeysStore.getState();
+      const matchedToolId = Object.keys(wheelHotkeys).find(
+        (id) => wheelHotkeys[id] === wheelCombo
+      );
+      if (!matchedToolId) return;
+
+      const visor = useVisorStore.getState();
+      if (!visor.imageUrl) return;
+
+      event.preventDefault();
+
+      if (visor.activeTool !== matchedToolId) {
+        visor.toggleTool(matchedToolId);
+      }
+
+      const direction = event.deltaY < 0 ? 1 : -1;
+      if (matchedToolId === 'zoom') {
+        const step = ((300 - 10) / 10) * direction;
+        visor.setZoomPercent(visor.zoomPercent + step);
+      } else if (matchedToolId === 'eraser') {
+        const step = ((25 - 1) / 10) * direction;
+        visor.setEraserSizePercent(
+          Math.min(25, Math.max(1, Math.round((visor.eraserSizePercent + step) * 10) / 10))
+        );
+      } else if (matchedToolId === 'brush') {
+        const step = ((25 - 1) / 10) * direction;
+        visor.setBrushSizePercent(
+          Math.min(25, Math.max(1, Math.round((visor.brushSizePercent + step) * 10) / 10))
+        );
+      }
+    };
+
+    window.addEventListener('wheel', handleWheel, { passive: false });
+    return () => window.removeEventListener('wheel', handleWheel);
+  }, [isPlayerView]);
 
   if (isPlayerView) {
     return (
@@ -54,28 +146,13 @@ export default function App() {
 
   return (
     <main className="app-workspace">
-      <Toolbar>
-        <RotateToolbarButton />
-        <FlipToolbarSideButton />
-        <LoadImageButton />
-        <PanButton />
-        <EraserButton />
-        <BrushButton />
-        <ZoomButton />
-        <PingButton />
-        <SaveSessionButton />
-        <LoadSessionButton />
-        <FogSettingsButton />
-        <DuplicateScreenButton />
-        <FlipPlayerScreenButton />
-        <ToolGroupsButton />
-      </Toolbar>
+      <Toolbar />
       <EraserSlider />
       <ZoomSlider />
       <Visor />
       <PingOverlay />
       <ToolGroupsModal />
-      {configuringGroupId && (
+      {(configuringGroupId || isConfiguringToolbar) && (
         <div
           style={{
             position: 'fixed',
@@ -86,17 +163,31 @@ export default function App() {
           aria-hidden="true"
         />
       )}
-      <ToolboxModal groupId={configuringGroupId} />
+      <ToolboxModal
+        groupId={configuringGroupId}
+        isToolbar={isConfiguringToolbar}
+      />
       {isToolGroupsModalOpen &&
         toolGroups
           .filter((group) => group.isActive)
           .map((group, index) => (
             <ToolGroupWindow key={group.id} group={group} index={index} />
           ))}
-      <SettingsModal>
+      <SettingsModal
+        isOpen={isFogSettingsOpen}
+        onClose={() => useFogStore.getState().setSettingsOpen(false)}
+        title="Configuración de Niebla"
+      >
         <FogSettingsModule />
+      </SettingsModal>
+      <SettingsModal
+        isOpen={isPingSettingsOpen}
+        onClose={() => usePingStore.getState().setSettingsOpen(false)}
+        title="Configuración de Ping"
+      >
         <PingSettingsModule />
       </SettingsModal>
+      <HotkeysModal />
       <RestoreSessionModal />
     </main>
   );

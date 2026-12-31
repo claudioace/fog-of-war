@@ -1,5 +1,6 @@
 import { appController } from '../../../controllers/appController';
 import { useFogStore } from '../../../store/useFogStore';
+import HotkeyInput from '../HotkeyInput';
 
 export default function FogSettingsModule() {
   const type = useFogStore((state) => state.type);
@@ -135,6 +136,9 @@ export default function FogSettingsModule() {
           }
         />
       </div>
+
+      <HotkeyInput toolId="resetFog" label="Hotkey Niebla" />
+      <HotkeyInput toolId="fogSettings" label="Hotkey Config Niebla" />
     </div>
   );
 }

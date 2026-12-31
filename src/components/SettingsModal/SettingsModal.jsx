@@ -1,16 +1,17 @@
-import { appController } from '../../controllers/appController';
-import { useFogStore } from '../../store/useFogStore';
 import './SettingsModal.css';
 
-export default function SettingsModal({ children }) {
-  const isOpen = useFogStore((state) => state.isSettingsOpen);
-
+export default function SettingsModal({
+  isOpen,
+  onClose,
+  title = 'Configuración',
+  children,
+}) {
   if (!isOpen) return null;
 
   return (
     <div
       className="settings-modal__backdrop"
-      onClick={appController.closeSettingsModal}
+      onClick={onClose}
       role="presentation"
     >
       <section
@@ -18,10 +19,10 @@ export default function SettingsModal({ children }) {
         onClick={(event) => event.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-label="Fog and Ping Settings"
+        aria-label={title}
       >
         <header className="settings-modal__header">
-          <h2 className="settings-modal__title">Configuración</h2>
+          <h2 className="settings-modal__title">{title}</h2>
         </header>
         <div className="settings-modal__body">{children}</div>
       </section>

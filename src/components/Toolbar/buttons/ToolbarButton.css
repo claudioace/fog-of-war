@@ -90,3 +90,21 @@
     display: none;
   }
 }
+
+.toolbar-button__icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolbar-button__badge-icon {
+  position: absolute;
+  right: -4px;
+  bottom: -3px;
+  font-size: 20px;
+  line-height: 1;
+  background: var(--c-text-warning, #ffd43b);
+  border-radius: 50%;
+  padding: 1px;
+}

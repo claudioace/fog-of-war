@@ -7,9 +7,9 @@ export default function FogSettingsButton() {
 
   return (
     <ToolbarButton
-      toolId="settings"
+      toolId="fogSettings"
       isActive={isSettingsOpen}
-      onClick={appController.toggleSettingsModal}
+      onClick={appController.toggleFogSettingsModal}
     />
   );
 }

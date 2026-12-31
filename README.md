@@ -136,6 +136,21 @@ Los botones del Toolbar y módulos de configuración **no** modifican los stores
 ### Persistencia local (`.fow`)
 - Exporta e importa un JSON `.fow` con la máscara PNG de la niebla, configuración de Fog, configuración de Ping, estado del Toolbar, nombre del mapa (`imageName`) y `toolGroups` (siempre restaurados con `isActive: false`).
 
+### Cómo agregar una nueva herramienta (Checklist)
+
+Aunque la lógica de cada herramienta está aislada en `appController.js`, su registro declarativo está distribuido en varios archivos. Al crear una herramienta nueva, asegúrate de referenciarla en:
+
+1. **`src/utils/toolMetadata.js`** (`TOOL_METADATA`): definir `id`, `label`, `icon` (y `badgeIcon` si es una herramienta de configuración).
+2. **`src/controllers/appController.js`**: implementar la acción/método que ejecuta la herramienta.
+3. **`src/utils/toolRegistry.js`** (`TOOL_REGISTRY`): registrar `{ ...TOOL_METADATA.<id>, requiresMap, action }` para que aparezca en `ToolboxModal`, `ToolGroupWindow` y el listener global de hotkeys (`TOOL_MAP`).
+4. **`src/components/Toolbar/buttons/<Tool>Button.jsx`**: crear el componente botón usando `ToolbarButton` con su estado `isActive` / `disabled`.
+5. **`src/components/Toolbar/Toolbar.jsx`** (`TOOLBAR_BUTTON_COMPONENTS`): mapear el `toolId` al componente botón para que pueda renderizarse en el `Toolbar`.
+6. **`src/store/useHotkeysStore.js`**: agregar la clave `<id>: null` en `hotkeys` (y en `wheelHotkeys` si usa rueda del mouse).
+7. **Opcionales según la herramienta:**
+   - **`src/store/useToolbarStore.js`** (`DEFAULT_TOOLBAR_ITEMS`): si debe aparecer por defecto en el `Toolbar` al iniciar.
+   - **`src/components/HotkeysModal/HotkeysModal.jsx`** (`WHEEL_TOOLS`) y **`src/App.jsx`** (`handleWheel`): si la herramienta tiene un slider controlable con la rueda del mouse.
+   - **`src/App.jsx`**: si la herramienta abre un modal propio.
+
 ---
 
 ## 5. Comandos principales
@@ -150,6 +165,8 @@ npm.cmd run build
 
 ## 6. Changelog
 
+- **2026-12-31**
+  - Corregida la exportación de niebla en `.fow`: `saveSession` ahora exporta `maskCanvas` (100% opaco) en lugar de `fogCanvas` y no persiste `opacity`, manteniendo la opacidad por defecto del DM en `50%` y permitiendo alcanzar `100%` al recargar.
 - **2026-12-29 / 2026-12-30**
   - Fuente única de nombres e íconos en `src/utils/toolMetadata.js` conectada a `ToolbarButton.jsx` y `toolRegistry.js`.
   - Primitivas UI compartidas (`.ui-modal-header`, `.ui-input`, `.ui-btn`, `.ui-icon-btn`) migradas a `src/styles/global.css`.
